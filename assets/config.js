@@ -34,9 +34,9 @@ window.SITE = {
       notice: "",
     },
     vlover: {
-      version: "1.0.1", tag: "vlover-v1.0.1", file: "VLover-ThaiMod-v1.0.1.zip",
+      version: "1.0.2", tag: "vlover-v1.0.2", file: "VLover-ThaiMod-v1.0.2.zip",
       name: "V-LOVER!",
-      added: "2026-11-17", lines: 8164, gameVer: "0.1.09", size: 38517184, date: "2026-11-23",
+      added: "2026-11-17", lines: 8164, gameVer: "0.1.09", size: 38537235, date: "2026-12-01",
       store: "https://store.steampowered.com/app/3044740/",
       notice: "",
     },
