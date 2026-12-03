@@ -64,7 +64,7 @@ window.SITE = {
     summerpocketsrb: {
       version: "1.0.0", tag: "summerpocketsrb-v1.0.0", file: "SummerPocketsRB-ThaiMod-v1.0.0.zip",
       name: "Summer Pockets REFLECTION BLUE",
-      added: "2026-12-03", lines: 97076, gameVer: "", size: 85718874, date: "2026-12-03",
+      added: "2026-12-03", lines: 97076, gameVer: "1.4.2.2", size: 85718874, date: "2026-12-03",
       store: "https://store.steampowered.com/app/3418570/",
       notice: "",
     },
