@@ -91,7 +91,7 @@ window.SITE = {
       name: "Lil Gator Game (+ DLC: In the Dark)",
       short: "Lil Gator Game", adult: false,
       aliases: ["เกเตอร์", "ลิลเกเตอร์", "จระเข้", "ในความมืดมิด", "gator", "lil gator", "in the dark", "dlc"],
-      added: "2026-12-06", lines: 7619, gameVer: "", size: 2218946, date: "2026-12-06",
+      added: "2026-12-06", lines: 7619, gameVer: "", size: 2219141, date: "2026-12-06",
       store: "https://store.steampowered.com/app/1586800/",
       notice: "",
     },
