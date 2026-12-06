@@ -93,7 +93,7 @@ nav a[aria-current="page"] { color: var(--text); font-weight: 600; }
   .hero .stats span { font-size: .78rem; }
 }
 
-.hero { padding: 56px 0 44px; text-align: center; position: relative; overflow: hidden; isolation: isolate; }
+.hero { padding: 48px 0 28px; text-align: center; position: relative; overflow: hidden; isolation: isolate; }
 .hero::before {
   content: ""; position: absolute; inset: -40% -10% auto; height: 520px; z-index: -2;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 35%, transparent), transparent),
@@ -165,12 +165,20 @@ nav a[aria-current="page"] { color: var(--text); font-weight: 600; }
 .pop-ok { animation: popConfirm .28s cubic-bezier(.22,1,.36,1); }
 .btn.primary { background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #fff; border: 0; }
 .btn.primary { text-shadow: 0 1px 3px rgba(0,0,0,.35); }
-.btn.tea { border-color: color-mix(in srgb, var(--tea) 60%, transparent); }
-.btn.adult { border-color: color-mix(in srgb, var(--accent2) 60%, transparent); }
+.btn.tea {
+  border-color: color-mix(in srgb, var(--tea) 60%, transparent);
+  background: color-mix(in srgb, var(--tea) 9%, var(--card));
+}
+.btn.tea:hover { border-color: var(--tea); }
+.btn.adult {
+  border-color: color-mix(in srgb, var(--accent2) 60%, transparent);
+  background: color-mix(in srgb, var(--accent2) 9%, var(--card));
+}
 .btn.adult:hover { border-color: var(--accent2); }
 .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
 section { padding: 48px 0; }
+.hero + section#mods { padding-top: 32px; }
 section[id] { scroll-margin-top: 64px; }
 section h2 { font-size: 1.7rem; margin: 0 0 8px; }
 section .lead { color: var(--muted); margin: 0 0 28px; }
