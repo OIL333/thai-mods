@@ -127,6 +127,63 @@
     }
   }
 
+  // ===== mobile burger menu (<=640px) =====
+  const header = document.querySelector("header.top");
+  const headerNav = header && header.querySelector("nav");
+  if (header && headerNav) {
+    const brandLink = header.querySelector(".brand");
+    const base = (brandLink && brandLink.getAttribute("href") || "").startsWith("/thai-mods/") ? "/thai-mods/" : "";
+    const curFile = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    const isHome = !base && (curFile === "" || curFile === "index.html");
+    const isAdult = curFile === "adult.html";
+
+    const menuBtn = document.createElement("button");
+    menuBtn.type = "button";
+    menuBtn.className = "toggle menu-btn";
+    menuBtn.id = "menuBtn";
+    menuBtn.setAttribute("aria-label", "เปิดเมนูนำทาง");
+    menuBtn.setAttribute("aria-expanded", "false");
+    menuBtn.setAttribute("aria-controls", "mobileMenu");
+    menuBtn.innerHTML =
+      '<svg class="i-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' +
+      '<svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    headerNav.append(menuBtn);
+
+    const drawer = document.createElement("nav");
+    drawer.className = "mobile-menu";
+    drawer.id = "mobileMenu";
+    drawer.setAttribute("aria-label", "เมนูหลักบนมือถือ");
+    drawer.hidden = true;
+
+    const links = [
+      { label: "ม็อดเกม", href: isHome ? "#mods" : `${base}index.html#mods`, cur: isHome },
+      { label: "ปกเกม Steam", href: (isHome || isAdult) ? "#covers" : `${base}index.html#covers`, cur: false },
+      { label: "ม็อดเกม 18+", href: `${base}adult.html`, cur: isAdult },
+      { label: "คำถามที่พบบ่อย", href: isHome ? "#faq" : `${base}index.html#faq`, cur: false },
+      { label: "แจ้งปัญหา / เสนอแนะ", href: `${base}report.html`, cur: curFile === "report.html" },
+      { label: "🍵 เลี้ยงชาเขียว", href: `${base}donate.html`, cur: curFile === "donate.html" },
+    ];
+    for (const item of links) {
+      const a = document.createElement("a");
+      a.href = item.href;
+      a.textContent = item.label;
+      if (item.cur) a.setAttribute("aria-current", "page");
+      a.addEventListener("click", () => setMenu(false));
+      drawer.append(a);
+    }
+    header.append(drawer);
+
+    function setMenu(open) {
+      drawer.hidden = !open;
+      menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.setAttribute("aria-label", open ? "ปิดเมนูนำทาง" : "เปิดเมนูนำทาง");
+      header.classList.toggle("menu-open", open);
+    }
+    menuBtn.addEventListener("click", () => setMenu(drawer.hidden));
+    document.addEventListener("click", e => { if (!drawer.hidden && !header.contains(e.target)) setMenu(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !drawer.hidden) { setMenu(false); menuBtn.focus(); } });
+  }
+
   // ===== card report button, quick cover strip, instant search, and back-to-top =====
   const modsSec = document.getElementById("mods");
   const modsGrid = modsSec && modsSec.querySelector(".mods");
@@ -256,7 +313,41 @@
 
     const countEl = document.createElement("span");
     countEl.className = "search-count";
-    sRow.append(sBox, countEl);
+
+    const sortBox = document.createElement("div");
+    sortBox.className = "sort-toggle";
+    sortBox.setAttribute("role", "group");
+    sortBox.setAttribute("aria-label", "เรียงลำดับเกม");
+    const btnLatest = document.createElement("button");
+    btnLatest.type = "button";
+    btnLatest.textContent = "ล่าสุด";
+    btnLatest.setAttribute("aria-pressed", "true");
+    const btnAZ = document.createElement("button");
+    btnAZ.type = "button";
+    btnAZ.textContent = "A–Z";
+    btnAZ.setAttribute("aria-pressed", "false");
+    sortBox.append(btnLatest, btnAZ);
+
+    sRow.append(sBox, sortBox, countEl);
+
+    const origOrder = modCards.map(card => ({
+      card,
+      chip: strip.querySelector(`a[href="#${card.id}"]`),
+      key: ((SITE.mods[card.id] && SITE.mods[card.id].name) || card.id).toLowerCase(),
+    }));
+    function applySort(mode) {
+      btnLatest.setAttribute("aria-pressed", String(mode === "latest"));
+      btnAZ.setAttribute("aria-pressed", String(mode === "az"));
+      const ordered = mode === "az"
+        ? [...origOrder].sort((a, b) => a.key.localeCompare(b.key, "en"))
+        : origOrder;
+      for (const it of ordered) {
+        modsGrid.append(it.card);
+        if (it.chip) strip.append(it.chip);
+      }
+    }
+    btnLatest.addEventListener("click", () => applySort("latest"));
+    btnAZ.addEventListener("click", () => applySort("az"));
 
     tools.append(strip, sRow);
     modsGrid.before(tools);
@@ -438,15 +529,15 @@
     requestAnimationFrame(step);
   });
 
-  // fade things in as they scroll into view
+  // fade-in only for standalone cards on donate/report pages (mod cards render immediately with no scroll gap)
   if (!calm && "IntersectionObserver" in window) {
-    const items = document.querySelectorAll("section h2, .mod, .faq details, .support, .form, .qr-card");
+    const items = document.querySelectorAll(".support, .form, .qr-card");
     const io = new IntersectionObserver(entries => {
       for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    }, { threshold: 0.08, rootMargin: "0px 0px -20px 0px" });
     items.forEach((el, i) => {
       el.classList.add("reveal");
-      if (el.matches(".faq details, .qr-card")) el.style.transitionDelay = (i % 6) * 60 + "ms";
+      if (el.matches(".qr-card")) el.style.transitionDelay = (i % 6) * 60 + "ms";
       io.observe(el);
     });
   }
