@@ -68,6 +68,13 @@ window.SITE = {
       store: "https://store.steampowered.com/app/3418570/",
       notice: "",
     },
+    lilgatorgame: {
+      version: "1.0.0", tag: "lilgatorgame-v1.0.0", file: "LilGatorGame-ThaiMod-v1.0.0.zip",
+      name: "Lil Gator Game (+ DLC: In the Dark)",
+      added: "2026-12-06", lines: 7619, gameVer: "", size: 2219102, date: "2026-12-06",
+      store: "https://store.steampowered.com/app/1586800/",
+      notice: "",
+    },
   },
   donate: {
     accountName: "กษิดิ์เดช ปทุมมาศ",
