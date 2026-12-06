@@ -16,7 +16,7 @@
 | VA-11 Hall-A: Cyberpunk Bartender Action | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/va11halla-v1.0.0) |
 | Kindred Spirits on the Roof (18+) | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/kindredspirits-v1.0.0) |
 | Summer Pockets REFLECTION BLUE | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/summerpocketsrb-v1.0.0) |
-| Lil Gator Game (+ DLC: In the Dark) | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/lilgatorgame-v1.0.0) |
+| Lil Gator Game (+ DLC: In the Dark) | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/lilgatorgame-v1.0.1) |
 
 วิธีติดตั้งอยู่ในหน้าเว็บและในไฟล์ README ที่อยู่ใน zip ของแต่ละเกม
 

@@ -8,6 +8,8 @@ window.SITE = {
     yohanuma: {
       version: "1.0.7", tag: "yohanuma-v1.0.7", file: "Yohanuma-ThaiMod-v1.0.7.zip",
       name: "Yohane the Parhelion - NUMAZU in the MIRAGE -",
+      short: "Yohane", adult: false,
+      aliases: ["โยฮาเนะ", "นุมะซุ", "นูมาซุ", "ตะวันมายา", "lovelive", "love live", "yohane", "numazu", "yohanuma"],
       added: "2026-11-10", lines: 6182, gameVer: "1.0.18", size: 34531189, date: "2026-11-22",
       store: "https://store.steampowered.com/app/2459750/",
       notice: "",
@@ -15,6 +17,8 @@ window.SITE = {
     train45: {
       version: "1.0.5", tag: "train45-v1.0.5", file: "Train45-ThaiMod-v1.0.5.zip",
       name: "Train45",
+      short: "Train45", adult: true,
+      aliases: ["ขบวน", "ขบวนที่ 45", "รถไฟ", "train", "train45"],
       added: "2026-11-10", lines: 7462, gameVer: "1.0.6.4", size: 550039, date: "2026-11-18",
       store: "https://store.steampowered.com/app/3711590/",
       notice: "",
@@ -22,6 +26,8 @@ window.SITE = {
     nijichizu: {
       version: "1.0.2", tag: "nijichizu-v1.0.2", file: "Nijichizu-ThaiMod-v1.0.2.zip",
       name: "Love Live! Nijigasaki High School Idol Club TOKIMEKI Roadmap to the Future",
+      short: "Nijigasaki", adult: false,
+      aliases: ["นิจิ", "นิจิงะซากิ", "โทคิเมคิ", "lovelive", "love live", "nijigasaki", "nijichizu", "tokimeki"],
       added: "2026-11-12", lines: 14880, gameVer: "1.0.1", size: 46464784, date: "2026-11-16",
       store: "https://store.steampowered.com/app/3213690/",
       notice: "",
@@ -29,6 +35,8 @@ window.SITE = {
     aeruta: {
       version: "1.0.0", tag: "aeruta-v1.0.0", file: "Aeruta-ThaiMod-v1.0.0.zip",
       name: "Aeruta",
+      short: "Aeruta", adult: false,
+      aliases: ["แอรูตา", "ขนมปัง", "ชญา", "aeruta"],
       added: "2026-11-16", lines: 8565, gameVer: "1.2.2", size: 35010794, date: "2026-11-16",
       store: "https://store.steampowered.com/app/2286780/",
       notice: "",
@@ -36,6 +44,8 @@ window.SITE = {
     vlover: {
       version: "1.0.2", tag: "vlover-v1.0.2", file: "VLover-ThaiMod-v1.0.2.zip",
       name: "V-LOVER!",
+      short: "V-LOVER!", adult: true,
+      aliases: ["วีเลิฟเวอร์", "วีทูบเบอร์", "vtuber", "vlover", "v-lover"],
       added: "2026-11-17", lines: 8164, gameVer: "0.1.09", size: 38537235, date: "2026-12-01",
       store: "https://store.steampowered.com/app/3044740/",
       notice: "",
@@ -43,6 +53,8 @@ window.SITE = {
     ijwtbs: {
       version: "1.0.0", tag: "ijwtbs-v1.0.0", file: "IJWTBS-ThaiMod-v1.0.0.zip",
       name: "I Just Want to be Single!! - Season One",
+      short: "I Just Want to be Single!!", adult: false,
+      aliases: ["โสด", "ฉันแค่อยากโสด", "single", "ijwtbs"],
       added: "2026-11-26", lines: 3880, gameVer: "1.1.0", size: 1393496, date: "2026-11-26",
       store: "https://store.steampowered.com/app/1703610/",
       notice: "",
@@ -50,6 +62,8 @@ window.SITE = {
     va11halla: {
       version: "1.0.0", tag: "va11halla-v1.0.0", file: "VA11HallA-ThaiMod-v1.0.0.zip",
       name: "VA-11 Hall-A: Cyberpunk Bartender Action",
+      short: "VA-11 Hall-A", adult: false,
+      aliases: ["วัลฮัลลา", "บาร์เทนเดอร์", "ไซเบอร์พังก์", "va11", "vallhalla", "va-11", "jill"],
       added: "2026-11-27", lines: 18150, gameVer: "1.2.3.0", size: 842422, date: "2026-11-27",
       store: "https://store.steampowered.com/app/447530/",
       notice: "",
@@ -57,6 +71,8 @@ window.SITE = {
     kindredspirits: {
       version: "1.0.0", tag: "kindredspirits-v1.0.0", file: "KindredSpirits-ThaiMod-v1.0.0.zip",
       name: "Kindred Spirits on the Roof",
+      short: "Kindred Spirits", adult: true,
+      aliases: ["วิญญาณ", "ดาดฟ้า", "วิญญาณสื่อรัก", "ยูริ", "yuri", "kindred", "roof"],
       added: "2026-11-28", lines: 28647, gameVer: "1.0.3", size: 2873171, date: "2026-11-28",
       store: "https://store.steampowered.com/app/402620/",
       notice: "",
@@ -64,14 +80,18 @@ window.SITE = {
     summerpocketsrb: {
       version: "1.0.0", tag: "summerpocketsrb-v1.0.0", file: "SummerPocketsRB-ThaiMod-v1.0.0.zip",
       name: "Summer Pockets REFLECTION BLUE",
+      short: "Summer Pockets RB", adult: false,
+      aliases: ["ซัมเมอร์", "พ็อกเก็ต", "พ็อกเก็ตส์", "รีเฟล็กชัน", "sprb", "summer", "pockets", "key"],
       added: "2026-12-03", lines: 97076, gameVer: "1.4.2.2", size: 85718874, date: "2026-12-03",
       store: "https://store.steampowered.com/app/3418570/",
       notice: "",
     },
     lilgatorgame: {
-      version: "1.0.0", tag: "lilgatorgame-v1.0.0", file: "LilGatorGame-ThaiMod-v1.0.0.zip",
+      version: "1.0.1", tag: "lilgatorgame-v1.0.1", file: "LilGatorGame-ThaiMod-v1.0.1.zip",
       name: "Lil Gator Game (+ DLC: In the Dark)",
-      added: "2026-12-06", lines: 7619, gameVer: "", size: 2219102, date: "2026-12-06",
+      short: "Lil Gator Game", adult: false,
+      aliases: ["เกเตอร์", "ลิลเกเตอร์", "จระเข้", "ในความมืดมิด", "gator", "lil gator", "in the dark", "dlc"],
+      added: "2026-12-06", lines: 7619, gameVer: "", size: 2218946, date: "2026-12-06",
       store: "https://store.steampowered.com/app/1586800/",
       notice: "",
     },

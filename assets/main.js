@@ -33,7 +33,6 @@
     document.querySelectorAll(`[data-meta="${id}"]`).forEach(p => {
       p.textContent = "";
       const parts = [`ไฟล์ zip ${fmtSize(size)}`, `อัปเดต ${fmtDate(date)}`];
-      if (m.gameVer) parts.push(`ทดสอบกับเกมบน Steam v${m.gameVer}`);
       parts.forEach((t, i) => {
         if (i) { const s = document.createElement("span"); s.className = "sep"; s.textContent = "·"; p.append(s); }
         p.append(t);
@@ -126,6 +125,182 @@
       qrGrid.append(fig);
     }
   }
+
+  // ===== card report button, quick cover strip, instant search, and back-to-top =====
+  const modsSec = document.getElementById("mods");
+  const modsGrid = modsSec && modsSec.querySelector(".mods");
+  const modCards = modsGrid ? [...modsGrid.querySelectorAll(":scope > article.mod[id]")] : [];
+  const isAdultPage = /adult\.html$/i.test(location.pathname);
+
+  // 1. Report button on every game card
+  const icoFlag = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5m0 0h11l-2 4.5L16 14H5"/></svg>';
+  for (const card of modCards) {
+    const id = card.id;
+    if (!SITE.mods[id]) continue;
+    const actions = card.querySelector(".body .actions");
+    if (!actions || actions.querySelector(".btn-report")) continue;
+    const a = document.createElement("a");
+    a.className = "btn btn-report";
+    a.href = `report.html?game=${encodeURIComponent(id)}`;
+    a.innerHTML = icoFlag + "แจ้งปัญหา";
+    actions.append(a);
+  }
+
+  // 2. Quick cover strip + instant search bar above game cards
+  if (modsGrid && modCards.length > 1) {
+    const tools = document.createElement("div");
+    tools.className = "mod-tools";
+
+    // Quick cover strip
+    const strip = document.createElement("div");
+    strip.className = "quick-strip";
+    strip.setAttribute("aria-label", "ทางลัดเลือกเกม");
+    for (const card of modCards) {
+      const id = card.id;
+      const m = SITE.mods[id] || {};
+      const imgEl = card.querySelector(".shot img");
+      const a = document.createElement("a");
+      a.className = "quick-item";
+      a.href = "#" + id;
+      a.title = m.name || id;
+      const art = document.createElement("span");
+      art.className = "q-art";
+      if (imgEl) {
+        const im = document.createElement("img");
+        im.src = imgEl.getAttribute("src");
+        im.alt = m.short || m.name || id;
+        im.loading = "lazy";
+        art.append(im);
+      }
+      const nm = document.createElement("span");
+      nm.className = "q-name";
+      nm.textContent = m.short || (card.querySelector("h3") ? card.querySelector("h3").textContent : id);
+      a.append(art, nm);
+      a.addEventListener("click", e => {
+        e.preventDefault();
+        // Clear search if the target card is hidden
+        if (card.classList.contains("mod-hidden")) {
+          input.value = "";
+          filter("");
+        }
+        card.classList.add("in");
+        card.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+        card.classList.remove("mod-flash");
+        void card.offsetWidth;
+        card.classList.add("mod-flash");
+      });
+      strip.append(a);
+    }
+
+    // Search row
+    const sRow = document.createElement("div");
+    sRow.className = "search-row";
+    const sBox = document.createElement("div");
+    sBox.className = "search-box";
+    sBox.innerHTML = '<svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+    const input = document.createElement("input");
+    input.type = "search";
+    input.id = "modSearch";
+    input.autocomplete = "off";
+    input.setAttribute("aria-label", "ค้นหาเกม");
+    input.placeholder = isAdultPage
+      ? "ค้นหาเกม 18+... (เช่น วิญญาณ, วีเลิฟเวอร์, ขบวนที่ 45)"
+      : "ค้นหาเกม... (เช่น เกเตอร์, ซัมเมอร์, va11, นิจิ)";
+    const clr = document.createElement("button");
+    clr.type = "button";
+    clr.className = "search-clear";
+    clr.setAttribute("aria-label", "ล้างคำค้นหา");
+    clr.textContent = "×";
+    clr.hidden = true;
+    sBox.append(input, clr);
+
+    const countEl = document.createElement("span");
+    countEl.className = "search-count";
+    sRow.append(sBox, countEl);
+
+    tools.append(strip, sRow);
+    modsGrid.before(tools);
+
+    // Empty search state
+    const emptyBox = document.createElement("div");
+    emptyBox.className = "search-empty";
+    emptyBox.hidden = true;
+    modsGrid.after(emptyBox);
+
+    const norm = s => (s || "").toLowerCase().replace(/\s+/g, " ").trim();
+    const index = modCards.map(card => {
+      const m = SITE.mods[card.id] || {};
+      const hay = norm([
+        card.id, m.name, m.short, ...(m.aliases || []),
+        card.querySelector("h3") ? card.querySelector("h3").textContent : "",
+        card.querySelector("ul") ? card.querySelector("ul").textContent : ""
+      ].join(" "));
+      return { card, hay };
+    });
+
+    const otherMods = Object.entries(SITE.mods)
+      .filter(([id, m]) => Boolean(m.adult) !== isAdultPage)
+      .map(([id, m]) => ({
+        id, m,
+        hay: norm([id, m.name, m.short, ...(m.aliases || [])].join(" "))
+      }));
+
+    function filter(raw) {
+      const q = norm(raw);
+      clr.hidden = !q;
+      let shown = 0;
+      for (const item of index) {
+        const hit = !q || item.hay.includes(q);
+        item.card.classList.toggle("mod-hidden", !hit);
+        if (hit) {
+          item.card.classList.add("in");
+          shown++;
+        }
+      }
+      countEl.textContent = q ? `แสดง ${shown} จาก ${index.length} เกม` : "";
+      if (q && shown === 0) {
+        const cross = otherMods.filter(o => o.hay.includes(q));
+        emptyBox.innerHTML = "";
+        const p = document.createElement("p");
+        p.textContent = `ไม่พบเกมที่ตรงกับ “${raw.trim()}” ในหน้านี้`;
+        emptyBox.append(p);
+        const btns = document.createElement("div");
+        btns.className = "btns";
+        for (const o of cross) {
+          const a = document.createElement("a");
+          a.className = "btn primary";
+          a.href = (o.m.adult ? "adult.html#" : "index.html#") + o.id;
+          a.textContent = (o.m.adult ? "อยู่ในหน้าม็อดเกม 18+: " : "อยู่ในหน้าหลัก: ") + (o.m.short || o.m.name) + " →";
+          btns.append(a);
+        }
+        const req = document.createElement("a");
+        req.className = cross.length ? "btn" : "btn primary";
+        req.href = "report.html?type=idea";
+        req.textContent = "อยากให้แปลเกมนี้? เสนอชื่อเกมได้ที่นี่ →";
+        btns.append(req);
+        emptyBox.append(btns);
+        emptyBox.hidden = false;
+      } else {
+        emptyBox.hidden = true;
+      }
+    }
+
+    input.addEventListener("input", () => filter(input.value));
+    clr.addEventListener("click", () => { input.value = ""; filter(""); input.focus(); });
+  }
+
+  // 3. Floating back-to-top button
+  const toTop = document.createElement("button");
+  toTop.type = "button";
+  toTop.className = "to-top";
+  toTop.setAttribute("aria-label", "กลับขึ้นด้านบน");
+  toTop.title = "กลับขึ้นด้านบน";
+  toTop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>';
+  toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }));
+  document.body.append(toTop);
+  const syncTop = () => toTop.classList.toggle("show", window.scrollY > 420);
+  window.addEventListener("scroll", syncTop, { passive: true });
+  syncTop();
 
   // ===== animation =====
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
