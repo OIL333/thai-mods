@@ -19,12 +19,15 @@
   const q = params.get("game");
   if (q && SITE.mods[q]) gameSel.value = q;
 
+  const modeBar = form.querySelector(".mode");
   function setMode(m) {
     mode = m;
+    if (modeBar) modeBar.dataset.active = m;
     form.querySelectorAll(".mode button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.mode === m)));
     form.querySelectorAll(".mode-fields").forEach(f => { f.hidden = f.dataset.for !== m; });
     show("");
   }
+  if (modeBar) modeBar.dataset.active = mode;
   form.querySelectorAll(".mode button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
   if (params.get("type") === "idea") setMode("idea");
   const preIdeaGame = params.get("gameName");

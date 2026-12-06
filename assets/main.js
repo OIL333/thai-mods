@@ -119,7 +119,8 @@
         const digits = bk.number.replace(/\D/g, "");
         (navigator.clipboard ? navigator.clipboard.writeText(digits) : Promise.reject()).then(() => {
           btn.innerHTML = icoOk + "<span>คัดลอกแล้ว</span>";
-          setTimeout(() => { btn.innerHTML = icoCopy + "<span>คัดลอกเลขบัญชี</span>"; }, 1600);
+          btn.classList.remove("pop-ok"); void btn.offsetWidth; btn.classList.add("pop-ok");
+          setTimeout(() => { btn.innerHTML = icoCopy + "<span>คัดลอกเลขบัญชี</span>"; btn.classList.remove("pop-ok"); }, 1600);
         }).catch(() => { btn.textContent = digits; });
       };
       fig.append(head, body, name, btn);
@@ -144,16 +145,17 @@
     menuBtn.setAttribute("aria-label", "เปิดเมนูนำทาง");
     menuBtn.setAttribute("aria-expanded", "false");
     menuBtn.setAttribute("aria-controls", "mobileMenu");
-    menuBtn.innerHTML =
-      '<svg class="i-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' +
-      '<svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    menuBtn.innerHTML = '<span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>';
     headerNav.append(menuBtn);
 
-    const drawer = document.createElement("nav");
+    const drawer = document.createElement("div");
     drawer.className = "mobile-menu";
     drawer.id = "mobileMenu";
-    drawer.setAttribute("aria-label", "เมนูหลักบนมือถือ");
-    drawer.hidden = true;
+    drawer.setAttribute("aria-hidden", "true");
+    const drawerInner = document.createElement("div");
+    drawerInner.className = "mobile-menu-inner";
+    const drawerNav = document.createElement("nav");
+    drawerNav.setAttribute("aria-label", "เมนูหลักบนมือถือ");
 
     const links = [
       { label: "ม็อดเกม", href: isHome ? "#mods" : `${base}index.html#mods`, cur: isHome },
@@ -169,19 +171,26 @@
       a.textContent = item.label;
       if (item.cur) a.setAttribute("aria-current", "page");
       a.addEventListener("click", () => setMenu(false));
-      drawer.append(a);
+      drawerNav.append(a);
     }
+    drawerInner.append(drawerNav);
+    drawer.append(drawerInner);
     header.append(drawer);
 
+    let menuOpen = false;
     function setMenu(open) {
-      drawer.hidden = !open;
+      menuOpen = open;
+      drawer.classList.toggle("open", open);
+      drawer.setAttribute("aria-hidden", String(!open));
+      drawer.inert = !open;
       menuBtn.setAttribute("aria-expanded", String(open));
       menuBtn.setAttribute("aria-label", open ? "ปิดเมนูนำทาง" : "เปิดเมนูนำทาง");
       header.classList.toggle("menu-open", open);
     }
-    menuBtn.addEventListener("click", () => setMenu(drawer.hidden));
-    document.addEventListener("click", e => { if (!drawer.hidden && !header.contains(e.target)) setMenu(false); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape" && !drawer.hidden) { setMenu(false); menuBtn.focus(); } });
+    drawer.inert = true;
+    menuBtn.addEventListener("click", () => setMenu(!menuOpen));
+    document.addEventListener("click", e => { if (menuOpen && !header.contains(e.target)) setMenu(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && menuOpen) { setMenu(false); menuBtn.focus(); } });
   }
 
   // ===== card report button, quick cover strip, instant search, and back-to-top =====
@@ -219,10 +228,10 @@
       a.innerHTML = icoFlag + "แจ้งปัญหา";
       actions.append(a);
     }
-    if (!actions.querySelector(".btn-share")) {
+    if (!actions.querySelector(".btn-link")) {
       const sh = document.createElement("button");
       sh.type = "button";
-      sh.className = "btn btn-share";
+      sh.className = "btn btn-link";
       sh.title = "คัดลอกลิงก์ม็อดเกมนี้";
       sh.setAttribute("aria-label", `คัดลอกลิงก์ม็อด ${SITE.mods[id].name || id}`);
       sh.innerHTML = icoLink + "<span>แชร์ลิงก์</span>";
@@ -232,9 +241,10 @@
         copyText(url).then(() => {
           clearTimeout(timer);
           sh.classList.add("copied");
+          sh.classList.remove("pop-ok"); void sh.offsetWidth; sh.classList.add("pop-ok");
           sh.innerHTML = icoCheck + "<span>คัดลอกแล้ว</span>";
           timer = setTimeout(() => {
-            sh.classList.remove("copied");
+            sh.classList.remove("copied", "pop-ok");
             sh.innerHTML = icoLink + "<span>แชร์ลิงก์</span>";
           }, 1800);
         }).catch(() => {});
@@ -318,6 +328,9 @@
     sortBox.className = "sort-toggle";
     sortBox.setAttribute("role", "group");
     sortBox.setAttribute("aria-label", "เรียงลำดับเกม");
+    const sortPill = document.createElement("span");
+    sortPill.className = "sort-pill";
+    sortPill.setAttribute("aria-hidden", "true");
     const btnLatest = document.createElement("button");
     btnLatest.type = "button";
     btnLatest.textContent = "ล่าสุด";
@@ -326,25 +339,65 @@
     btnAZ.type = "button";
     btnAZ.textContent = "A–Z";
     btnAZ.setAttribute("aria-pressed", "false");
-    sortBox.append(btnLatest, btnAZ);
+    sortBox.append(sortPill, btnLatest, btnAZ);
 
     sRow.append(sBox, sortBox, countEl);
 
+    function syncPill(activeBtn, instant) {
+      if (!activeBtn.offsetWidth) return;
+      if (instant) sortPill.style.transition = "none";
+      sortPill.style.width = activeBtn.offsetWidth + "px";
+      sortPill.style.transform = `translateX(${activeBtn.offsetLeft - 3}px)`;
+      if (instant) { void sortPill.offsetWidth; sortPill.style.transition = ""; }
+    }
+    requestAnimationFrame(() => syncPill(btnLatest, true));
+    window.addEventListener("resize", () => syncPill(curSort === "az" ? btnAZ : btnLatest, true));
+
+    let curSort = "latest";
     const origOrder = modCards.map(card => ({
       card,
       chip: strip.querySelector(`a[href="#${card.id}"]`),
       key: ((SITE.mods[card.id] && SITE.mods[card.id].name) || card.id).toLowerCase(),
     }));
+    function flipAnimate(els, mutate) {
+      if (calm || !Element.prototype.animate) { mutate(); return; }
+      const before = new Map();
+      for (const el of els) {
+        if (!el || el.classList.contains("mod-hidden")) continue;
+        before.set(el, el.getBoundingClientRect());
+      }
+      mutate();
+      for (const [el, b] of before) {
+        const a = el.getBoundingClientRect();
+        const dx = b.left - a.left, dy = b.top - a.top;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+        // Clamp huge vertical jumps offscreen so animation stays crisp
+        const cdy = Math.max(-420, Math.min(420, dy));
+        el.animate(
+          [{ transform: `translate(${dx}px, ${cdy}px)`, opacity: 0.72 }, { transform: "none", opacity: 1 }],
+          { duration: 300, easing: "cubic-bezier(.22,1,.36,1)" }
+        );
+      }
+    }
     function applySort(mode) {
+      if (mode === curSort) return;
+      curSort = mode;
       btnLatest.setAttribute("aria-pressed", String(mode === "latest"));
       btnAZ.setAttribute("aria-pressed", String(mode === "az"));
+      syncPill(mode === "az" ? btnAZ : btnLatest, calm);
       const ordered = mode === "az"
         ? [...origOrder].sort((a, b) => a.key.localeCompare(b.key, "en"))
         : origOrder;
-      for (const it of ordered) {
-        modsGrid.append(it.card);
-        if (it.chip) strip.append(it.chip);
-      }
+      const targets = [
+        ...ordered.map(it => it.chip).filter(Boolean),
+        ...ordered.map(it => it.card),
+      ];
+      flipAnimate(targets, () => {
+        for (const it of ordered) {
+          modsGrid.append(it.card);
+          if (it.chip) strip.append(it.chip);
+        }
+      });
     }
     btnLatest.addEventListener("click", () => applySort("latest"));
     btnAZ.addEventListener("click", () => applySort("az"));
