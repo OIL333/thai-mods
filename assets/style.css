@@ -166,6 +166,8 @@ nav a[aria-current="page"] { color: var(--text); font-weight: 600; }
 .btn.primary { background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #fff; border: 0; }
 .btn.primary { text-shadow: 0 1px 3px rgba(0,0,0,.35); }
 .btn.tea { border-color: color-mix(in srgb, var(--tea) 60%, transparent); }
+.btn.adult { border-color: color-mix(in srgb, var(--accent2) 60%, transparent); }
+.btn.adult:hover { border-color: var(--accent2); }
 .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
 section { padding: 48px 0; }
