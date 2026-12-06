@@ -17,8 +17,9 @@
     actions.before(p);
   }
   // old links like index.html#train45 (18+ games moved to adult.html) still land on the right card
-  if (location.hash && !document.getElementById(location.hash.slice(1)) && document.querySelector('a[href="adult.html"]'))
-    location.replace("adult.html" + location.hash);
+  const hashId = location.hash.slice(1);
+  if (hashId && !document.getElementById(hashId) && SITE.mods[hashId] && SITE.mods[hashId].adult && document.querySelector('a[href="adult.html"]'))
+    location.replace("adult.html#" + hashId);
 
   // hero numbers come from the game list, so adding a game updates them
   const mods = Object.values(SITE.mods);
@@ -351,6 +352,9 @@
       if (instant) { void sortPill.offsetWidth; sortPill.style.transition = ""; }
     }
     requestAnimationFrame(() => syncPill(btnLatest, true));
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => syncPill(curSort === "az" ? btnAZ : btnLatest, true));
+    }
     window.addEventListener("resize", () => syncPill(curSort === "az" ? btnAZ : btnLatest, true));
 
     let curSort = "latest";

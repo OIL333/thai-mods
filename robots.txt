@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://oil333.github.io/thai-mods/sitemap.xml
