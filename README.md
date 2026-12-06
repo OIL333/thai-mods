@@ -14,7 +14,7 @@
 | V-LOVER! (18+) | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/vlover-v1.0.2) |
 | I Just Want to be Single!! - Season One | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/ijwtbs-v1.0.0) |
 | VA-11 Hall-A: Cyberpunk Bartender Action | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/va11halla-v1.0.0) |
-| Kindred Spirits on the Roof (18+) | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/kindredspirits-v1.0.0) |
+| Kindred Spirits on the Roof (+ DLC: Full Chorus) (18+) | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/kindredspirits-v1.0.1) |
 | Summer Pockets REFLECTION BLUE | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/summerpocketsrb-v1.0.0) |
 | Lil Gator Game (+ DLC: In the Dark) | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/lilgatorgame-v1.0.1) |
 
