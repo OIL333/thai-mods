@@ -54,7 +54,7 @@ nav a[aria-current="page"] { color: var(--text); font-weight: 600; }
 .menu-btn[aria-expanded="true"] .bars span:nth-child(2) { opacity: 0; transform: scaleX(0); }
 .menu-btn[aria-expanded="true"] .bars span:nth-child(3) { top: 6px; transform: rotate(-45deg); }
 .menu-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
-.menu-btn:hover { transform: none; }
+.toggle.menu-btn:hover { transform: none; }
 .mobile-menu { display: none; }
 @media (max-width: 640px) {
   header.top .wrap > nav a { display: none; }
@@ -365,7 +365,10 @@ footer p { margin: 0; }
   background: var(--card); border: 1px solid var(--line); color: var(--text); border-radius: 50%;
   transition: border-color .2s, transform .3s, color .2s;
 }
-.toggle:hover { border-color: var(--accent); color: var(--accent); transform: rotate(-20deg); }
+@media (hover: hover) {
+  .toggle:hover { border-color: var(--accent); color: var(--accent); transform: rotate(-20deg); }
+  .toggle.menu-btn:hover { transform: none; }
+}
 .toggle svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .toggle .i-moon { fill: currentColor; stroke: none; }
 /* dark theme shows the sun (tap for light), light theme shows the moon */
