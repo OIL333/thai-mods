@@ -238,7 +238,7 @@
       sh.innerHTML = icoLink + "<span>แชร์ลิงก์</span>";
       let timer = 0;
       sh.addEventListener("click", () => {
-        const url = location.href.split("#")[0].split("?")[0] + "#" + id;
+        const url = new URL("share/" + id + ".html", location.href).href;
         copyText(url).then(() => {
           clearTimeout(timer);
           sh.classList.add("copied");
