@@ -1,5 +1,6 @@
 /* Shared page behaviour (index.html, donate.html, report.html). Links and data come from config.js. */
 (function () {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   for (const [id, m] of Object.entries(SITE.mods)) {
     document.querySelectorAll(`[data-dl="${id}"]`).forEach(a => a.href = `${SITE.repo}/releases/download/${m.tag}/${m.file}`);
     document.querySelectorAll(`[data-ver="${id}"]`).forEach(b => b.textContent = "v" + m.version);
@@ -132,18 +133,57 @@
   const modCards = modsGrid ? [...modsGrid.querySelectorAll(":scope > article.mod[id]")] : [];
   const isAdultPage = /adult\.html$/i.test(location.pathname);
 
-  // 1. Report button on every game card
+  // 1. Report + copy-link buttons on every game card
   const icoFlag = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5m0 0h11l-2 4.5L16 14H5"/></svg>';
+  const icoLink = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg>';
+  const icoCheck = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>';
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise((resolve, reject) => {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.cssText = "position:fixed;opacity:0;pointer-events:none";
+      document.body.append(ta); ta.select();
+      try { document.execCommand("copy") ? resolve() : reject(); }
+      catch (err) { reject(err); }
+      finally { ta.remove(); }
+    });
+  }
   for (const card of modCards) {
     const id = card.id;
     if (!SITE.mods[id]) continue;
     const actions = card.querySelector(".body .actions");
-    if (!actions || actions.querySelector(".btn-report")) continue;
-    const a = document.createElement("a");
-    a.className = "btn btn-report";
-    a.href = `report.html?game=${encodeURIComponent(id)}`;
-    a.innerHTML = icoFlag + "แจ้งปัญหา";
-    actions.append(a);
+    if (!actions) continue;
+    if (!actions.querySelector(".btn-report")) {
+      const a = document.createElement("a");
+      a.className = "btn btn-report";
+      a.href = `report.html?game=${encodeURIComponent(id)}`;
+      a.innerHTML = icoFlag + "แจ้งปัญหา";
+      actions.append(a);
+    }
+    if (!actions.querySelector(".btn-share")) {
+      const sh = document.createElement("button");
+      sh.type = "button";
+      sh.className = "btn btn-share";
+      sh.title = "คัดลอกลิงก์ม็อดเกมนี้";
+      sh.setAttribute("aria-label", `คัดลอกลิงก์ม็อด ${SITE.mods[id].name || id}`);
+      sh.innerHTML = icoLink + "<span>แชร์ลิงก์</span>";
+      let timer = 0;
+      sh.addEventListener("click", () => {
+        const url = location.href.split("#")[0].split("?")[0] + "#" + id;
+        copyText(url).then(() => {
+          clearTimeout(timer);
+          sh.classList.add("copied");
+          sh.innerHTML = icoCheck + "<span>คัดลอกแล้ว</span>";
+          timer = setTimeout(() => {
+            sh.classList.remove("copied");
+            sh.innerHTML = icoLink + "<span>แชร์ลิงก์</span>";
+          }, 1800);
+        }).catch(() => {});
+      });
+      actions.append(sh);
+    }
   }
 
   // 2. Quick cover strip + instant search bar above game cards
@@ -275,7 +315,7 @@
         }
         const req = document.createElement("a");
         req.className = cross.length ? "btn" : "btn primary";
-        req.href = "report.html?type=idea";
+        req.href = "report.html?type=idea&gameName=" + encodeURIComponent(raw.trim());
         req.textContent = "อยากให้แปลเกมนี้? เสนอชื่อเกมได้ที่นี่ →";
         btns.append(req);
         emptyBox.append(btns);
@@ -287,6 +327,20 @@
 
     input.addEventListener("input", () => filter(input.value));
     clr.addEventListener("click", () => { input.value = ""; filter(""); input.focus(); });
+    input.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        if (input.value) { input.value = ""; filter(""); }
+        else input.blur();
+      }
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      e.preventDefault();
+      input.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+      input.focus();
+    });
   }
 
   // 3. Floating back-to-top button
@@ -303,7 +357,6 @@
   syncTop();
 
   // ===== animation =====
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // smooth open/close for every <details> (install guides + FAQ); the "วิธีติดตั้ง" buttons toggle their guide
   const isOpen = d => d.open && !d.classList.contains("closing");

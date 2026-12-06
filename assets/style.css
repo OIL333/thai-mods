@@ -118,6 +118,7 @@ nav a[aria-current="page"] { color: var(--text); font-weight: 600; }
 .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
 section { padding: 48px 0; }
+section[id] { scroll-margin-top: 64px; }
 section h2 { font-size: 1.7rem; margin: 0 0 8px; }
 section .lead { color: var(--muted); margin: 0 0 28px; }
 
@@ -413,7 +414,12 @@ footer p { margin: 0; }
   display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px;
 }
 @media (max-width: 640px) {
-  .quick-strip { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  .quick-strip {
+    display: flex; overflow-x: auto; gap: 8px; padding: 2px 2px 6px;
+    scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .quick-strip::-webkit-scrollbar { display: none; }
+  .quick-strip .quick-item { flex: 0 0 118px; scroll-snap-align: start; }
 }
 .quick-item {
   display: grid; gap: 6px; padding: 6px; border-radius: 14px; text-decoration: none; color: var(--text);
@@ -471,10 +477,12 @@ footer p { margin: 0; }
 }
 .mod.mod-flash { animation: modFlash 1.2s ease; }
 
-.btn.btn-report {
-  padding: 12px 16px; font-size: .92rem; color: var(--muted); font-weight: 500;
+.btn.btn-report, .btn.btn-share {
+  padding: 10px 15px; font-size: .92rem; color: var(--muted); font-weight: 500;
 }
 .btn.btn-report:hover { color: var(--text); border-color: var(--accent2); }
+.btn.btn-share:hover { color: var(--text); border-color: var(--accent); }
+.btn.btn-share.copied { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 60%, transparent); }
 
 .to-top {
   position: fixed; right: 20px; bottom: 20px; z-index: 20; width: 44px; height: 44px;

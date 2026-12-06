@@ -27,6 +27,12 @@
   }
   form.querySelectorAll(".mode button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
   if (params.get("type") === "idea") setMode("idea");
+  const preIdeaGame = params.get("gameName");
+  if (preIdeaGame && $("ideaGame")) {
+    $("ideaGame").value = preIdeaGame;
+    const reqTopic = form.querySelector('input[name="topic"][value="อยากให้แปลเกมนี้"]');
+    if (reqTopic) reqTopic.checked = true;
+  }
 
   const radio = name => (form.querySelector(`input[name="${name}"]:checked`) || {}).value || "";
   const val = id => $(id).value.trim();
@@ -46,8 +52,8 @@
         ],
       };
     }
-    const short = { train45: "Train45", yohanuma: "Yohanuma", nijichizu: "Nijichizu",
-                    aeruta: "Aeruta", vlover: "V-LOVER", ijwtbs: "IJWTBS", va11halla: "VA-11 Hall-A" }[$("game").value] || gameName();
+    const m = SITE.mods[$("game").value];
+    const short = (m && m.short) || gameName();
     return {
       kind: "แจ้งปัญหา",
       title: `[${short}] ${radio("kind")}: ${val("where")}`.slice(0, 120),
