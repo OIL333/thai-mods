@@ -44,13 +44,14 @@
   document.querySelectorAll('[data-stat="lines"]').forEach(b => { b.dataset.count = lines; b.textContent = lines.toLocaleString("en-US") + "+"; });
 
   // under each download button: file size · update date · tested game version · what changed
-  const fmtSize = b => (b >= 1e6 ? Math.round(b / 1e6) : (b / 1e6).toFixed(1)) + " MB";
+  const fmtSize = b => (b >= 10e6 ? Math.round(b / 1e6) : (b / 1e6).toFixed(1)) + " MB";
   const fmtDate = d => new Date(d).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" });
   function meta(id, size, date) {
     const m = SITE.mods[id];
     document.querySelectorAll(`[data-meta="${id}"]`).forEach(p => {
       p.textContent = "";
       const parts = [`ไฟล์ zip ${fmtSize(size)}`, `อัปเดต ${fmtDate(date)}`];
+      if (m.gameVer) parts.push(`ทดสอบกับเกม v${m.gameVer}`);
       parts.forEach((t, i) => {
         if (i) { const s = document.createElement("span"); s.className = "sep"; s.textContent = "·"; p.append(s); }
         const item = document.createElement("span");
@@ -354,7 +355,7 @@
     input.setAttribute("aria-label", "ค้นหาเกม");
     input.placeholder = isAdultPage
       ? "ค้นหาเกม 18+... (เช่น วิญญาณ, วีเลิฟเวอร์, ขบวนที่ 45)"
-      : "ค้นหาเกม... (เช่น เกเตอร์, ซัมเมอร์, va11, นิจิ)";
+      : "ค้นหาเกม... (เช่น อันดัสเต็ด, เกเตอร์, ซัมเมอร์, va11)";
     const clr = document.createElement("button");
     clr.type = "button";
     clr.className = "search-clear";

@@ -8,11 +8,13 @@
   let mode = "bug";
 
   const gameSel = $("game");
-  for (const [id, m] of Object.entries(SITE.mods || {})) {
+  const placeholderOpt = gameSel.querySelector('option[value=""]');
+  for (const [id, m] of Object.entries(SITE.mods || {}).reverse()) {
     if (!gameSel.querySelector(`option[value="${id}"]`)) {
       const opt = document.createElement("option");
-      opt.value = id; opt.textContent = m.name || id;
-      gameSel.append(opt);
+      opt.value = id; opt.textContent = (m.name || id) + (m.adult ? " (18+)" : "");
+      if (placeholderOpt) placeholderOpt.after(opt);
+      else gameSel.prepend(opt);
     }
   }
   const params = new URLSearchParams(location.search);
@@ -94,8 +96,8 @@
       if (open) items[nextIdx].scrollIntoView({ block: "nearest" });
     }
     wrap.addEventListener("keydown", e => {
-      if (e.key === "ArrowDown") { e.preventDefault(); moveSelection(1); }
-      else if (e.key === "ArrowUp") { e.preventDefault(); moveSelection(-1); }
+      if (e.key === "ArrowDown") { e.preventDefault(); if (!open) setOpen(true); else moveSelection(1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); if (!open) setOpen(true); else moveSelection(-1); }
       else if (e.key === "Home" && open) { e.preventDefault(); gameSel.value = items[0].dataset.value; syncGameUI(); items[0].scrollIntoView({ block: "nearest" }); }
       else if (e.key === "End" && open) { e.preventDefault(); const last = items[items.length - 1]; gameSel.value = last.dataset.value; syncGameUI(); last.scrollIntoView({ block: "nearest" }); }
       else if (e.key === "Enter" && open && document.activeElement === trigger) { e.preventDefault(); setOpen(false); }
