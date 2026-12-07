@@ -456,13 +456,45 @@
     function filter(raw) {
       const q = norm(raw);
       clr.hidden = !q;
+      const useAnim = !calm && !!Element.prototype.animate;
+      const before = new Map();
+      const wasHidden = new Map();
+      for (const item of index) {
+        const hid = item.card.classList.contains("mod-hidden");
+        wasHidden.set(item.card, hid);
+        if (useAnim && !hid) before.set(item.card, item.card.getBoundingClientRect());
+      }
       let shown = 0;
       for (const item of index) {
         const hit = !q || item.hay.includes(q);
         item.card.classList.toggle("mod-hidden", !hit);
+        const chip = strip.querySelector(`a[href="#${item.card.id}"]`);
+        if (chip) chip.classList.toggle("dim", Boolean(q && !hit));
         if (hit) {
           item.card.classList.add("in");
           shown++;
+        }
+      }
+      if (useAnim) {
+        for (const item of index) {
+          const card = item.card;
+          if (card.classList.contains("mod-hidden")) continue;
+          if (wasHidden.get(card)) {
+            card.animate(
+              [{ opacity: 0, transform: "translateY(10px) scale(.985)" }, { opacity: 1, transform: "none" }],
+              { duration: 240, easing: "cubic-bezier(.22,1,.36,1)" }
+            );
+          } else if (before.has(card)) {
+            const b = before.get(card), a = card.getBoundingClientRect();
+            const dy = b.top - a.top;
+            if (Math.abs(dy) >= 2) {
+              const cdy = Math.max(-360, Math.min(360, dy));
+              card.animate(
+                [{ transform: `translateY(${cdy}px)` }, { transform: "none" }],
+                { duration: 260, easing: "cubic-bezier(.22,1,.36,1)" }
+              );
+            }
+          }
         }
       }
       countEl.textContent = q ? `แสดง ${shown} จาก ${index.length} เกม` : "";
