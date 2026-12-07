@@ -86,16 +86,20 @@
     syncGameUI();
 
     trigger.addEventListener("click", () => setOpen(!open));
-    trigger.addEventListener("keydown", e => {
-      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-        e.preventDefault();
-        const idx = items.findIndex(b => b.dataset.value === gameSel.value);
-        const nextIdx = e.key === "ArrowDown" ? Math.min(items.length - 1, idx + 1) : Math.max(0, idx - 1);
-        gameSel.value = items[nextIdx].dataset.value;
-        syncGameUI();
-      } else if (e.key === "Escape" && open) {
-        setOpen(false);
-      }
+    function moveSelection(delta) {
+      const idx = items.findIndex(b => b.dataset.value === gameSel.value);
+      const nextIdx = Math.max(0, Math.min(items.length - 1, (idx < 0 ? 0 : idx) + delta));
+      gameSel.value = items[nextIdx].dataset.value;
+      syncGameUI();
+      if (open) items[nextIdx].scrollIntoView({ block: "nearest" });
+    }
+    wrap.addEventListener("keydown", e => {
+      if (e.key === "ArrowDown") { e.preventDefault(); moveSelection(1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); moveSelection(-1); }
+      else if (e.key === "Home" && open) { e.preventDefault(); gameSel.value = items[0].dataset.value; syncGameUI(); items[0].scrollIntoView({ block: "nearest" }); }
+      else if (e.key === "End" && open) { e.preventDefault(); const last = items[items.length - 1]; gameSel.value = last.dataset.value; syncGameUI(); last.scrollIntoView({ block: "nearest" }); }
+      else if (e.key === "Enter" && open && document.activeElement === trigger) { e.preventDefault(); setOpen(false); }
+      else if (e.key === "Escape" && open) { e.preventDefault(); setOpen(false); trigger.focus(); }
     });
     document.addEventListener("click", e => { if (open && !wrap.contains(e.target)) setOpen(false); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && open) { setOpen(false); trigger.focus(); } });

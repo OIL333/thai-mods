@@ -16,10 +16,26 @@
     p.querySelector("span").textContent = m.notice;
     actions.before(p);
   }
-  // old links like index.html#train45 (18+ games moved to adult.html) still land on the right card
-  const hashId = location.hash.slice(1);
-  if (hashId && !document.getElementById(hashId) && SITE.mods[hashId] && SITE.mods[hashId].adult && document.querySelector('a[href="adult.html"]'))
-    location.replace("adult.html#" + hashId);
+  // old links like index.html#train45 (18+ games moved to adult.html) still land on the right card;
+  // also highlight a mod card when landing via #id or share/<id>.html
+  function handleHash(isInitial) {
+    const hashId = location.hash.slice(1);
+    if (!hashId) return;
+    const el = document.getElementById(hashId);
+    if (!el && SITE.mods[hashId] && SITE.mods[hashId].adult && document.querySelector('a[href="adult.html"]')) {
+      location.replace("adult.html#" + hashId);
+      return;
+    }
+    if (el && el.matches("article.mod")) {
+      setTimeout(() => {
+        el.classList.remove("mod-flash");
+        void el.offsetWidth;
+        el.classList.add("mod-flash");
+      }, isInitial ? 260 : 60);
+    }
+  }
+  handleHash(true);
+  window.addEventListener("hashchange", () => handleHash(false));
 
   // hero numbers come from the game list, so adding a game updates them
   const mods = Object.values(SITE.mods);
@@ -37,7 +53,10 @@
       const parts = [`ไฟล์ zip ${fmtSize(size)}`, `อัปเดต ${fmtDate(date)}`];
       parts.forEach((t, i) => {
         if (i) { const s = document.createElement("span"); s.className = "sep"; s.textContent = "·"; p.append(s); }
-        p.append(t);
+        const item = document.createElement("span");
+        item.className = "meta-item";
+        item.textContent = t;
+        p.append(item);
       });
       const s = document.createElement("span"); s.className = "sep"; s.textContent = "·";
       const a = document.createElement("a");
@@ -118,7 +137,7 @@
       btn.innerHTML = icoCopy + "<span>คัดลอกเลขบัญชี</span>";
       btn.onclick = () => {
         const digits = bk.number.replace(/\D/g, "");
-        (navigator.clipboard ? navigator.clipboard.writeText(digits) : Promise.reject()).then(() => {
+        copyText(digits).then(() => {
           btn.innerHTML = icoOk + "<span>คัดลอกแล้ว</span>";
           btn.classList.remove("pop-ok"); void btn.offsetWidth; btn.classList.add("pop-ok");
           setTimeout(() => { btn.innerHTML = icoCopy + "<span>คัดลอกเลขบัญชี</span>"; btn.classList.remove("pop-ok"); }, 1600);
@@ -224,10 +243,7 @@
   const icoFlag = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5m0 0h11l-2 4.5L16 14H5"/></svg>';
   const icoLink = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg>';
   const icoCheck = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>';
-  function copyText(text) {
-    if (navigator.clipboard && window.isSecureContext) {
-      return navigator.clipboard.writeText(text);
-    }
+  function fallbackCopy(text) {
     return new Promise((resolve, reject) => {
       const ta = document.createElement("textarea");
       ta.value = text; ta.style.cssText = "position:fixed;opacity:0;pointer-events:none";
@@ -236,6 +252,12 @@
       catch (err) { reject(err); }
       finally { ta.remove(); }
     });
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+    }
+    return fallbackCopy(text);
   }
   for (const card of modCards) {
     const id = card.id;
@@ -344,6 +366,7 @@
 
     const countEl = document.createElement("span");
     countEl.className = "search-count";
+    countEl.setAttribute("aria-live", "polite");
 
     const sortBox = document.createElement("div");
     sortBox.className = "sort-toggle";
@@ -552,7 +575,12 @@
   toTop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>';
   toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }));
   document.body.append(toTop);
-  const syncTop = () => toTop.classList.toggle("show", window.scrollY > 420);
+  const syncTop = () => {
+    const show = window.scrollY > 420;
+    toTop.classList.toggle("show", show);
+    toTop.tabIndex = show ? 0 : -1;
+    toTop.setAttribute("aria-hidden", String(!show));
+  };
   window.addEventListener("scroll", syncTop, { passive: true });
   syncTop();
 
