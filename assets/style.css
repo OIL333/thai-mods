@@ -425,9 +425,41 @@ footer p { margin: 0; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 @media (max-width: 640px) { .row2 { grid-template-columns: 1fr; } }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chips label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; background: var(--bg2); font-size: .93rem; }
-.chips input { accent-color: var(--accent); }
-.chips label:has(input:checked) { border-color: var(--accent); color: var(--accent); }
+.chips label {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px;
+  border: 1px solid var(--line); border-radius: 999px; cursor: pointer;
+  background: var(--bg2); font-size: .93rem; user-select: none;
+  transition: border-color .2s ease, background-color .2s ease, color .2s ease,
+              transform .18s cubic-bezier(.22,1,.36,1), box-shadow .2s ease;
+}
+@media (hover: hover) {
+  .chips label:hover {
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+    transform: translateY(-1px);
+  }
+}
+.chips label:active { transform: scale(.96); }
+.chips input {
+  appearance: none; -webkit-appearance: none; margin: 0; flex: none;
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--muted) 60%, transparent);
+  background: var(--card); display: grid; place-items: center;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+.chips input::after {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+  transform: scale(0); transition: transform .24s cubic-bezier(.34,1.56,.64,1);
+}
+.chips input:checked { border-color: var(--accent); }
+.chips input:checked::after { transform: scale(1); }
+.chips label:has(input:focus-visible) {
+  outline: 2px solid color-mix(in srgb, var(--accent) 65%, transparent); outline-offset: 2px;
+}
+.chips label:has(input:checked) {
+  border-color: var(--accent); color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, var(--bg2));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
 .preview { white-space: pre-wrap; background: var(--bg2); border: 1px dashed var(--line); border-radius: 12px; padding: 14px; font-size: .9rem; color: var(--muted); max-height: 280px; overflow: auto; }
 .form .btns { justify-content: flex-start; }
 .msg { margin: 0; font-size: .92rem; color: var(--ok); min-height: 1.4em; }
