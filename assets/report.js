@@ -19,6 +19,91 @@
   const q = params.get("game");
   if (q && SITE.mods[q]) gameSel.value = q;
 
+  // Custom smooth dropdown synced with <select id="game">
+  let syncGameUI = () => {};
+  if (gameSel) {
+    const wrap = document.createElement("div");
+    wrap.className = "cselect";
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "cselect-btn";
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.innerHTML = '<span class="cselect-val"></span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    const valSpan = trigger.querySelector(".cselect-val");
+
+    const panel = document.createElement("div");
+    panel.className = "cselect-panel";
+    panel.setAttribute("role", "listbox");
+    panel.setAttribute("aria-label", "เลือกเกม");
+    const list = document.createElement("div");
+    list.className = "cselect-list";
+    const icoCheck = '<svg class="c-chk" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>';
+
+    const items = [...gameSel.options].map(opt => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "cselect-opt";
+      b.setAttribute("role", "option");
+      b.dataset.value = opt.value;
+      b.innerHTML = `${icoCheck}<span></span>`;
+      b.querySelector("span").textContent = opt.textContent;
+      b.addEventListener("click", () => {
+        gameSel.value = opt.value;
+        syncGameUI();
+        setOpen(false);
+        trigger.focus();
+      });
+      list.append(b);
+      return b;
+    });
+    panel.append(list);
+
+    gameSel.classList.add("sr-only");
+    gameSel.tabIndex = -1;
+    gameSel.after(wrap);
+    wrap.append(trigger, panel);
+
+    let open = false;
+    function setOpen(next) {
+      open = next;
+      wrap.classList.toggle("open", open);
+      trigger.setAttribute("aria-expanded", String(open));
+      panel.inert = !open;
+      if (open) {
+        const active = items.find(b => b.dataset.value === gameSel.value) || items[0];
+        if (active) active.scrollIntoView({ block: "nearest" });
+      }
+    }
+    panel.inert = true;
+
+    syncGameUI = () => {
+      const selOpt = gameSel.options[gameSel.selectedIndex];
+      valSpan.textContent = selOpt ? selOpt.textContent : "— เลือกเกม —";
+      trigger.classList.toggle("placeholder", !gameSel.value);
+      for (const b of items) b.setAttribute("aria-selected", String(b.dataset.value === gameSel.value));
+    };
+    syncGameUI();
+
+    trigger.addEventListener("click", () => setOpen(!open));
+    trigger.addEventListener("keydown", e => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const idx = items.findIndex(b => b.dataset.value === gameSel.value);
+        const nextIdx = e.key === "ArrowDown" ? Math.min(items.length - 1, idx + 1) : Math.max(0, idx - 1);
+        gameSel.value = items[nextIdx].dataset.value;
+        syncGameUI();
+      } else if (e.key === "Escape" && open) {
+        setOpen(false);
+      }
+    });
+    document.addEventListener("click", e => { if (open && !wrap.contains(e.target)) setOpen(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && open) { setOpen(false); trigger.focus(); } });
+    // Label click focuses custom trigger
+    const lbl = form.querySelector('label[for="game"]');
+    if (lbl) lbl.addEventListener("click", e => { e.preventDefault(); trigger.focus(); setOpen(!open); });
+  }
+
   const modeBar = form.querySelector(".mode");
   function setMode(m) {
     mode = m;
@@ -80,7 +165,7 @@
       if (!val("idea")) return { text: "เล่ารายละเอียดหน่อยนะ", el: $("idea") };
       return null;
     }
-    if (!$("game").value) return { text: "เลือกเกมก่อนนะ", el: $("game") };
+    if (!$("game").value) return { text: "เลือกเกมก่อนนะ", el: form.querySelector(".cselect-btn") || $("game") };
     if (!radio("kind")) return { text: "เลือกว่าเป็นปัญหาแบบไหนก่อนนะ", el: form.querySelector('input[name="kind"]') };
     if (!val("where")) return { text: "บอกหน่อยว่าเจอตรงไหนในเกม", el: $("where") };
     return null;
@@ -123,7 +208,7 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) throw new Error(data.message || res.status);
       const keepMode = mode;
-      form.reset(); setMode(keepMode);
+      form.reset(); syncGameUI(); setMode(keepMode);
       show(keepMode === "idea" ? "ส่งแล้ว ขอบคุณสำหรับไอเดียนะ 💚" : "ส่งแล้ว ขอบคุณมาก ๆ ที่ช่วยแจ้งนะ 🙏");
     } catch (err) {
       show("ส่งไม่สำเร็จ ลองกดส่งอีกครั้งนะ", true, githubUrl(r));
