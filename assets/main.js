@@ -129,6 +129,26 @@
     }
   }
 
+  // ===== prefetch internal pages on hover/touch for instant navigation =====
+  const prefetched = new Set([location.pathname]);
+  const saveData = navigator.connection && navigator.connection.saveData;
+  function maybePrefetch(target) {
+    if (saveData || location.protocol === "file:") return;
+    const a = target && target.closest ? target.closest("a[href]") : null;
+    if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+    let u;
+    try { u = new URL(a.href, location.href); } catch (e) { return; }
+    if (u.origin !== location.origin || prefetched.has(u.pathname)) return;
+    if (/\/share\/|\.zip$/i.test(u.pathname)) return;
+    if (u.pathname !== "/" && !/\/$|\.html$/i.test(u.pathname)) return;
+    prefetched.add(u.pathname);
+    const l = document.createElement("link");
+    l.rel = "prefetch"; l.as = "document"; l.href = u.origin + u.pathname;
+    document.head.append(l);
+  }
+  document.addEventListener("pointerenter", e => maybePrefetch(e.target), true);
+  document.addEventListener("touchstart", e => maybePrefetch(e.target), { passive: true, capture: true });
+
   // ===== mobile burger menu (<=640px) =====
   const header = document.querySelector("header.top");
   const headerNav = header && header.querySelector("nav");

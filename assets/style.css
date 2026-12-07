@@ -16,6 +16,18 @@
   --bg: #f5f7fc; --bg2: #e9eef9; --card: #ffffff; --line: #d6ddef;
   --text: #141a2e; --muted: #56607d; --accent: #076fa8; --accent2: #d0186a; --tea: #2f7428; --ok: #11785a; --warn: #8a5d00;
 }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  header.top { view-transition-name: site-header; }
+  main { view-transition-name: page-main; }
+  ::view-transition-old(site-header),
+  ::view-transition-new(site-header) { animation: none; }
+  ::view-transition-old(page-main) { animation: vt-out .16s ease forwards; }
+  ::view-transition-new(page-main) { animation: vt-in .24s cubic-bezier(.22,1,.36,1) both; }
+}
+@keyframes vt-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(6px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
