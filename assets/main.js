@@ -67,6 +67,9 @@
   }
   for (const [id, m] of Object.entries(SITE.mods)) if (m.size) meta(id, m.size, m.date);
   // the live size/date of each release + Steam cover zips (static values stay if GitHub can't be reached)
+  const liveUpdated = {};
+  for (const [id, m] of Object.entries(SITE.mods)) liveUpdated[id] = m.date ? Date.parse(m.date) || 0 : 0;
+  let onLiveDates = null;
   const coverLinks = document.querySelectorAll('a[href*="/releases/download/steam-covers-v1.0/"]');
   if ((document.querySelector("[data-meta]") || coverLinks.length) && window.fetch) {
     fetch(SITE.repo.replace("https://github.com/", "https://api.github.com/repos/") + "/releases?per_page=30")
@@ -75,8 +78,13 @@
         for (const [id, m] of Object.entries(SITE.mods)) {
           const rel = rels.find(r => r.tag_name === m.tag);
           const asset = rel && rel.assets.find(a => a.name === m.file);
-          if (asset) meta(id, asset.size, rel.published_at);
+          if (asset) {
+            meta(id, asset.size, rel.published_at);
+            const ts = Date.parse(rel.published_at);
+            if (ts) liveUpdated[id] = ts;
+          }
         }
+        if (onLiveDates) onLiveDates();
         const cov = rels.find(r => r.tag_name === "steam-covers-v1.0");
         if (cov && cov.assets) {
           const byName = Object.fromEntries(cov.assets.map(a => [a.name, a.size]));
@@ -376,18 +384,23 @@
     sortPill.setAttribute("aria-hidden", "true");
     const btnLatest = document.createElement("button");
     btnLatest.type = "button";
-    btnLatest.textContent = "ล่าสุด";
+    btnLatest.textContent = "เพิ่มล่าสุด";
     btnLatest.setAttribute("aria-pressed", "true");
+    const btnUpdated = document.createElement("button");
+    btnUpdated.type = "button";
+    btnUpdated.textContent = "อัปเดตล่าสุด";
+    btnUpdated.setAttribute("aria-pressed", "false");
     const btnAZ = document.createElement("button");
     btnAZ.type = "button";
     btnAZ.textContent = "A–Z";
     btnAZ.setAttribute("aria-pressed", "false");
-    sortBox.append(sortPill, btnLatest, btnAZ);
+    sortBox.append(sortPill, btnLatest, btnUpdated, btnAZ);
 
     sRow.append(sBox, sortBox, countEl);
 
+    const sortBtns = { latest: btnLatest, updated: btnUpdated, az: btnAZ };
     function syncPill(activeBtn, instant) {
-      if (!activeBtn.offsetWidth) return;
+      if (!activeBtn || !activeBtn.offsetWidth) return;
       if (instant) sortPill.style.transition = "none";
       sortPill.style.width = activeBtn.offsetWidth + "px";
       sortPill.style.transform = `translateX(${activeBtn.offsetLeft - 3}px)`;
@@ -395,12 +408,14 @@
     }
     requestAnimationFrame(() => syncPill(btnLatest, true));
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => syncPill(curSort === "az" ? btnAZ : btnLatest, true));
+      document.fonts.ready.then(() => syncPill(sortBtns[curSort], true));
     }
-    window.addEventListener("resize", () => syncPill(curSort === "az" ? btnAZ : btnLatest, true));
+    window.addEventListener("resize", () => syncPill(sortBtns[curSort], true));
 
     let curSort = "latest";
-    const origOrder = modCards.map(card => ({
+    const origOrder = modCards.map((card, idx) => ({
+      id: card.id,
+      idx,
       card,
       chip: strip.querySelector(`a[href="#${card.id}"]`),
       key: ((SITE.mods[card.id] && SITE.mods[card.id].name) || card.id).toLowerCase(),
@@ -425,15 +440,16 @@
         );
       }
     }
-    function applySort(mode) {
-      if (mode === curSort) return;
+    function applySort(mode, force) {
+      if (mode === curSort && !force) return;
       curSort = mode;
-      btnLatest.setAttribute("aria-pressed", String(mode === "latest"));
-      btnAZ.setAttribute("aria-pressed", String(mode === "az"));
-      syncPill(mode === "az" ? btnAZ : btnLatest, calm);
+      for (const [k, b] of Object.entries(sortBtns)) b.setAttribute("aria-pressed", String(k === mode));
+      syncPill(sortBtns[mode], calm || Boolean(force));
       const ordered = mode === "az"
         ? [...origOrder].sort((a, b) => a.key.localeCompare(b.key, "en"))
-        : origOrder;
+        : mode === "updated"
+          ? [...origOrder].sort((a, b) => ((liveUpdated[b.id] || 0) - (liveUpdated[a.id] || 0)) || (a.idx - b.idx))
+          : origOrder;
       const targets = [
         ...ordered.map(it => it.chip).filter(Boolean),
         ...ordered.map(it => it.card),
@@ -446,7 +462,9 @@
       });
     }
     btnLatest.addEventListener("click", () => applySort("latest"));
+    btnUpdated.addEventListener("click", () => applySort("updated"));
     btnAZ.addEventListener("click", () => applySort("az"));
+    onLiveDates = () => { if (curSort === "updated") applySort("updated", true); };
 
     tools.append(strip, sRow);
     modsGrid.before(tools);

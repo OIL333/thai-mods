@@ -685,8 +685,11 @@ footer p { margin: 0; }
 }
 .sort-toggle button {
   position: relative; z-index: 1; border: 0; border-radius: 999px; padding: 7px 14px; cursor: pointer;
-  font: inherit; font-size: .86rem; font-weight: 600; color: var(--muted);
+  font: inherit; font-size: .86rem; font-weight: 600; color: var(--muted); white-space: nowrap;
   background: transparent; transition: color .2s ease;
+}
+@media (max-width: 420px) {
+  .sort-toggle button { padding: 6px 11px; font-size: .82rem; }
 }
 .sort-toggle button:hover { color: var(--text); }
 .sort-toggle button[aria-pressed="true"] {
