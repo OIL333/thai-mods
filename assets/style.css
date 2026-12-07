@@ -18,15 +18,10 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
-  header.top { view-transition-name: site-header; }
-  main { view-transition-name: page-main; }
-  ::view-transition-old(site-header),
-  ::view-transition-new(site-header) { animation: none; }
-  ::view-transition-old(page-main) { animation: vt-out .16s ease forwards; }
-  ::view-transition-new(page-main) { animation: vt-in .24s cubic-bezier(.22,1,.36,1) both; }
+  ::view-transition-old(root) { animation: vt-fade .14s ease reverse both; }
+  ::view-transition-new(root) { animation: vt-fade .16s ease both; }
 }
-@keyframes vt-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(6px); } }
-@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes vt-fade { from { opacity: 0; } to { opacity: 1; } }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
