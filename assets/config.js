@@ -95,6 +95,15 @@ window.SITE = {
       store: "https://store.steampowered.com/app/1586800/",
       notice: "",
     },
+    undusted: {
+      version: "1.0.0", tag: "undusted-v1.0.0", file: "Undusted-ThaiMod-v1.0.0.zip",
+      name: "Undusted: Letters from the Past",
+      short: "Undusted", adult: false,
+      aliases: ["อันดัสเต็ด", "จดหมายจากวันวาน", "ทำความสะอาด", "ขัดของเก่า", "อโดรา", "undusted", "letters from the past", "adora"],
+      added: "2026-12-07", lines: 513, gameVer: "1.0.2", size: 838038, date: "2026-12-07",
+      store: "https://store.steampowered.com/app/2891020/",
+      notice: "",
+    },
   },
   donate: {
     accountName: "กษิดิ์เดช ปทุมมาศ",

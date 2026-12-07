@@ -17,10 +17,11 @@
 | Kindred Spirits on the Roof (+ DLC: Full Chorus) (18+) | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/kindredspirits-v1.0.1) |
 | Summer Pockets REFLECTION BLUE | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/summerpocketsrb-v1.0.0) |
 | Lil Gator Game (+ DLC: In the Dark) | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/lilgatorgame-v1.0.1) |
+| Undusted: Letters from the Past | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/undusted-v1.0.0) |
 
 วิธีติดตั้งอยู่ในหน้าเว็บและในไฟล์ README ที่อยู่ใน zip ของแต่ละเกม
 
-แจกปกเกมภาษาไทยสำหรับคลัง Steam (ปกแนวตั้ง + โลโก้ไทย 10 เกม): [Releases](https://github.com/OIL333/thai-mods/releases/tag/steam-covers-v1.0)
+แจกปกเกมภาษาไทยสำหรับคลัง Steam (ปกแนวตั้ง + โลโก้ไทย 11 เกม): [Releases](https://github.com/OIL333/thai-mods/releases/tag/steam-covers-v1.0)
 
 ## แจ้งปัญหา
 ใช้ [หน้าแจ้งปัญหา / เสนอแนะ](https://oil333.github.io/thai-mods/report.html) หรือเปิด [Issue](https://github.com/OIL333/thai-mods/issues/new/choose)
