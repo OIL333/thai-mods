@@ -51,7 +51,6 @@
     document.querySelectorAll(`[data-meta="${id}"]`).forEach(p => {
       p.textContent = "";
       const parts = [`ไฟล์ zip ${fmtSize(size)}`, `อัปเดต ${fmtDate(date)}`];
-      if (m.gameVer) parts.push(`ทดสอบกับเกม v${m.gameVer}`);
       parts.forEach((t, i) => {
         if (i) { const s = document.createElement("span"); s.className = "sep"; s.textContent = "·"; p.append(s); }
         const item = document.createElement("span");
