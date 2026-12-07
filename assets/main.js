@@ -199,7 +199,6 @@
 
     const links = [
       { label: "ม็อดเกม", href: isHome ? "#mods" : `${base}index.html#mods`, cur: isHome },
-      { label: "ปกเกม Steam", href: (isHome || isAdult) ? "#covers" : `${base}index.html#covers`, cur: false },
       { label: "ม็อดเกม 18+", href: `${base}adult.html`, cur: isAdult },
       { label: "คำถามที่พบบ่อย", href: isHome ? "#faq" : `${base}index.html#faq`, cur: false },
       { label: "แจ้งปัญหา / เสนอแนะ", href: `${base}report.html`, cur: curFile === "report.html" },
