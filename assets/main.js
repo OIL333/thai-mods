@@ -179,7 +179,7 @@
   // ===== translation queue card (SITE.queue): games planned / in progress; hidden when empty =====
   document.querySelectorAll("[data-queue]").forEach(box => {
     const onAdult = (location.pathname.split("/").pop() || "").toLowerCase() === "adult.html";
-    // shown on the home page only (adult.html has no queue bar since 2026-12-11): every game, 18+ ones show an outlined tag and link to adult.html
+    // shown on the home page only (adult.html has no queue bar since 2026-12-11): every game, 18+ ones show an outlined tag
     const items = (SITE.queue || []).filter(q => !onAdult || q.adult).sort((x, y) => !!x.adult - !!y.adult); // all-ages first
     if (!items.length) return;
     const LABEL = { planned: "วางแผนไว้", translating: "กำลังแปล", testing: "กำลังทดสอบ" };
@@ -188,8 +188,8 @@
       box.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><b>คิวแปล</b>';
       const list = document.createElement("span"); list.className = "q-list";
       for (const q of items) {
-        // each game is one chip; 18+ games on the home page go to adult.html, otherwise to the Steam store page
-        const toAdult = q.adult && !onAdult;
+        // each game is one chip linking to its Steam store page (18+ too: no mod exists yet, so adult.html has nothing for it)
+        const toAdult = false;
         const href = toAdult ? "adult.html" : q.store;
         const it = document.createElement(href ? "a" : "span"); it.className = "q-item";
         if (href) {
