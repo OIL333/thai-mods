@@ -649,7 +649,9 @@ footer p { margin: 0; }
 @media (max-width: 640px) { .queue-card.compact .q-more { margin-left: 0; flex-basis: 100%; } .queue-card.compact .q-item { border-radius: 14px; } }
 .covers-link .thumbs { display: flex; flex: none; }
 .covers-link .thumbs img { width: 30px; height: 45px; object-fit: cover; border-radius: 5px; border: 2px solid var(--card); box-shadow: 0 2px 6px var(--sh-sm); }
-.covers-link .thumbs img + img { margin-left: -12px; }
+.covers-link .thumbs img + img, .covers-link .thumbs picture + picture img { margin-left: -12px; }
+/* same-width left slot on both link cards so their titles start at the same x (3 thumbs = 30*3 - 12*2 = 66px) */
+.adult-link > .badge.adult { flex: none; min-width: 66px; text-align: center; padding: 3px 0; font-weight: 600; }
 
 /* theme switch veil (main.js): fades in the new background colour, then out */
 .theme-veil { position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; opacity: 0; will-change: opacity; }
