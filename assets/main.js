@@ -182,6 +182,22 @@
     const items = (SITE.queue || []).filter(q => !!q.adult === onAdult);
     if (!items.length) return;
     const LABEL = { planned: "วางแผนไว้", translating: "กำลังแปล", testing: "กำลังทดสอบ" };
+    if (box.classList.contains("compact")) {
+      // one-line bar at the top of the page: clock · คิวแปล · name (status) … · suggest link
+      box.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><b>คิวแปล</b>';
+      const list = document.createElement("span"); list.className = "q-list";
+      for (const q of items) {
+        const it = document.createElement("span"); it.className = "q-item";
+        const n = document.createElement("span"); n.className = "q-name"; n.textContent = q.name;
+        const s = document.createElement("span"); s.className = "q-status " + (q.status || "planned"); s.textContent = LABEL[q.status] || LABEL.planned;
+        it.append(n, s); list.append(it);
+      }
+      const a = document.createElement("a"); a.className = "q-more"; a.href = "report.html?type=idea"; a.textContent = "เสนอเกมที่อยากให้แปล →";
+      box.append(list, a);
+      box.title = "อาจเปลี่ยนแปลงได้ ยังไม่มีกำหนดเสร็จ";
+      box.hidden = false;
+      return;
+    }
     const head = document.createElement("div"); head.className = "q-head";
     head.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span><b>คิวแปล</b><small>เกมที่วางแผนจะแปล · อาจเปลี่ยนแปลงได้ ยังไม่มีกำหนดเสร็จ</small></span>';
     const ul = document.createElement("ul");

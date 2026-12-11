@@ -626,6 +626,16 @@ footer p { margin: 0; }
 .queue-card .q-status.testing { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
 .queue-card .q-more { font-size: .9rem; color: var(--accent); text-decoration: none; }
 .queue-card .q-more:hover { text-decoration: underline; }
+.queue-card[hidden] { display: none !important; }
+/* compact one-line variant at the top of adult.html */
+.queue-card.compact { margin: 16px 0 0; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
+.queue-card.compact > .ico { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.queue-card.compact > b { font-family: "Mitr", sans-serif; font-weight: 500; color: var(--text); }
+.queue-card.compact .q-list { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.queue-card.compact .q-item { display: inline-flex; align-items: center; gap: 8px; }
+.queue-card.compact .q-more { margin-left: auto; }
+@media (max-width: 640px) { .queue-card.compact .q-more { margin-left: 0; flex-basis: 100%; } }
 .covers-link .thumbs { display: flex; flex: none; }
 .covers-link .thumbs img { width: 30px; height: 45px; object-fit: cover; border-radius: 5px; border: 2px solid var(--card); box-shadow: 0 2px 6px var(--sh-sm); }
 .covers-link .thumbs img + img { margin-left: -12px; }
