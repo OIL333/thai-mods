@@ -610,6 +610,10 @@ footer p { margin: 0; }
 .adult-link b { display: block; font-family: "Mitr", sans-serif; font-weight: 500; }
 .adult-link small { color: var(--muted); font-size: .88rem; }
 .adult-link .arrow { margin-left: auto; color: var(--muted); font-size: 1.3rem; }
+.covers-link { margin-top: 14px; }
+.covers-link .thumbs { display: flex; flex: none; }
+.covers-link .thumbs img { width: 30px; height: 45px; object-fit: cover; border-radius: 5px; border: 2px solid var(--card); box-shadow: 0 2px 6px var(--sh-sm); }
+.covers-link .thumbs img + img { margin-left: -12px; }
 
 /* theme switch veil (main.js): fades in the new background colour, then out */
 .theme-veil { position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; opacity: 0; will-change: opacity; }
