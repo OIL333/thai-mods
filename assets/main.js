@@ -179,7 +179,7 @@
   // ===== translation queue card (SITE.queue): games planned / in progress; hidden when empty =====
   document.querySelectorAll("[data-queue]").forEach(box => {
     const onAdult = (location.pathname.split("/").pop() || "").toLowerCase() === "adult.html";
-    // 18+ page: 18+ games only · home: every game (18+ ones show a badge and link to adult.html, name only, no picture)
+    // shown on the home page only (adult.html has no queue bar since 2026-12-11): every game, 18+ ones show an outlined tag and link to adult.html
     const items = (SITE.queue || []).filter(q => !onAdult || q.adult).sort((x, y) => !!x.adult - !!y.adult); // all-ages first
     if (!items.length) return;
     const LABEL = { planned: "วางแผนไว้", translating: "กำลังแปล", testing: "กำลังทดสอบ" };
