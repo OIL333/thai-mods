@@ -49,6 +49,7 @@ nav { display: flex; align-items: center; }
 nav a { color: var(--muted); text-decoration: none; margin-left: 18px; font-size: .95rem; white-space: nowrap; }
 nav a:hover { color: var(--text); }
 nav a[aria-current="page"] { color: var(--text); font-weight: 600; }
+@media (max-width: 860px) { header.top .wrap > nav .long { display: none; } }
 .toggle.menu-btn { display: none; }
 .menu-btn .bars {
   position: relative; width: 18px; height: 14px; display: block;
