@@ -111,7 +111,7 @@
       head.querySelector("b").textContent = q.label;
       head.querySelector("small").textContent = q.sub || "";
       const img = document.createElement("img"); img.src = q.src; img.alt = "QR " + q.label;
-      img.width = 600; img.height = 600; img.loading = "lazy";
+      img.width = 600; img.height = 600; img.loading = "eager"; // main content of donate.html: load right away
       const name = document.createElement("figcaption"); name.textContent = SITE.donate.accountName || "";
       const save = document.createElement("a"); save.className = "qr-act";
       save.style.setProperty("--c", q.color || "var(--accent)");
@@ -371,11 +371,14 @@
       const art = document.createElement("span");
       art.className = "q-art";
       if (imgEl) {
-        const im = document.createElement("img");
-        im.src = imgEl.getAttribute("src");
+        // reuse the card's <picture> (WebP + JPG fallback) so the strip shares the same downloaded file
+        const pic = imgEl.closest("picture");
+        const node = pic ? pic.cloneNode(true) : imgEl.cloneNode(false);
+        const im = node.tagName === "IMG" ? node : node.querySelector("img");
+        im.removeAttribute("fetchpriority"); im.removeAttribute("class");
         im.alt = m.short || m.name || id;
         im.loading = "lazy";
-        art.append(im);
+        art.append(node);
       }
       const nm = document.createElement("span");
       nm.className = "q-name";
@@ -697,6 +700,11 @@
   });
 
   // floating letters behind the hero (Thai, Japanese, Korean, Latin: "translation")
+  // pause the looping hero animations (blobs, floating glyphs, logo bob, text shine) while the hero is off-screen
+  const heroEl = document.querySelector(".hero");
+  if (heroEl && "IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => heroEl.classList.toggle("hero-off", !e.isIntersecting)).observe(heroEl);
+  }
   const glyphBox = document.querySelector(".glyphs");
   if (glyphBox && !calm) {
     const chars = "กขคทนภษไ๑あカ文한글ATÉ".split("");

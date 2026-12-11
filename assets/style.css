@@ -774,3 +774,8 @@ footer p { margin: 0; }
   .to-top { width: 38px; height: 38px; right: 12px; bottom: 14px; }
   .to-top svg { width: 18px; height: 18px; }
 }
+
+/* <picture class="wp"> (WebP + JPG fallback, added by release/stamp_site.py) must not change layout */
+picture.wp { display: contents; }
+/* hero animations pause while the hero is scrolled out of view (main.js toggles .hero-off) */
+.hero.hero-off::before, .hero.hero-off .glyph, .hero.hero-off .hero-logo, .hero.hero-off .grad-text { animation-play-state: paused; }
