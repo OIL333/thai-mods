@@ -33,11 +33,11 @@ window.SITE = {
       notice: "",
     },
     aeruta: {
-      version: "1.1.0", tag: "aeruta-v1.1.0", file: "Aeruta-ThaiMod-v1.1.0.zip",
+      version: "1.1.1", tag: "aeruta-v1.1.1", file: "Aeruta-ThaiMod-v1.1.1.zip",
       name: "Aeruta",
       short: "Aeruta", adult: false,
       aliases: ["แอรูตา", "ขนมปัง", "ชญา", "aeruta"],
-      added: "2026-11-16", lines: 9270, gameVer: "1.3.0", size: 35131009, date: "2026-12-11",
+      added: "2026-11-16", lines: 9270, gameVer: "1.3.0", size: 35131019, date: "2026-12-11",
       store: "https://store.steampowered.com/app/2286780/",
       notice: "",
     },
