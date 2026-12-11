@@ -105,6 +105,11 @@ window.SITE = {
       notice: "",
     },
   },
+  // คิวแปล: เกมที่วางแผน/กำลังแปล (แสดงเป็นการ์ด "คิวแปล" ใต้รายการเกม · adult: true = แสดงในหน้า 18+ · ว่าง [] = ซ่อนการ์ด)
+  // status: "planned" = วางแผนไว้, "translating" = กำลังแปล, "testing" = กำลังทดสอบ · ไม่ใส่วันเสร็จ
+  queue: [
+    { name: "Quickie: A Love Hotel Story", adult: true, status: "planned" },
+  ],
   donate: {
     accountName: "กษิดิ์เดช ปทุมมาศ",
     // การ์ดบัญชีธนาคาร (โอนผ่านเลขบัญชี) ขนาดเท่าการ์ด QR

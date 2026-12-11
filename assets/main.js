@@ -176,6 +176,26 @@
   document.addEventListener("pointerenter", e => maybePrefetch(e.target), true);
   document.addEventListener("touchstart", e => maybePrefetch(e.target), { passive: true, capture: true });
 
+  // ===== translation queue card (SITE.queue): games planned / in progress; hidden when empty =====
+  document.querySelectorAll("[data-queue]").forEach(box => {
+    const onAdult = (location.pathname.split("/").pop() || "").toLowerCase() === "adult.html";
+    const items = (SITE.queue || []).filter(q => !!q.adult === onAdult);
+    if (!items.length) return;
+    const LABEL = { planned: "วางแผนไว้", translating: "กำลังแปล", testing: "กำลังทดสอบ" };
+    const head = document.createElement("div"); head.className = "q-head";
+    head.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span><b>คิวแปล</b><small>เกมที่วางแผนจะแปล · อาจเปลี่ยนแปลงได้ ยังไม่มีกำหนดเสร็จ</small></span>';
+    const ul = document.createElement("ul");
+    for (const q of items) {
+      const li = document.createElement("li");
+      const n = document.createElement("span"); n.className = "q-name"; n.textContent = q.name;
+      const s = document.createElement("span"); s.className = "q-status " + (q.status || "planned"); s.textContent = LABEL[q.status] || LABEL.planned;
+      li.append(n, s); ul.append(li);
+    }
+    const a = document.createElement("a"); a.className = "q-more"; a.href = "report.html?type=idea"; a.textContent = "อยากให้แปลเกมไหน เสนอมาได้ →";
+    box.append(head, ul, a);
+    box.hidden = false;
+  });
+
   // ===== mobile burger menu (<=640px) =====
   const header = document.querySelector("header.top");
   const headerNav = header && header.querySelector("nav");
