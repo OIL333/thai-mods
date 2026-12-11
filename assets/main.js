@@ -188,11 +188,20 @@
       box.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><b>คิวแปล</b>';
       const list = document.createElement("span"); list.className = "q-list";
       for (const q of items) {
-        const it = document.createElement("span"); it.className = "q-item";
-        const n = document.createElement(q.adult && !onAdult ? "a" : "span"); n.className = "q-name"; n.textContent = q.name;
-        if (q.adult && !onAdult) { n.href = "adult.html"; const b = document.createElement("span"); b.className = "badge adult"; b.textContent = "18+"; it.append(b); }
+        // each game is one chip; 18+ games on the home page go to adult.html, otherwise to the Steam store page
+        const toAdult = q.adult && !onAdult;
+        const href = toAdult ? "adult.html" : q.store;
+        const it = document.createElement(href ? "a" : "span"); it.className = "q-item";
+        if (href) {
+          it.href = href;
+          if (!toAdult) { it.target = "_blank"; it.rel = "noopener"; it.title = "ดูเกมนี้บน Steam"; }
+        }
+        if (q.adult) { const b = document.createElement("span"); b.className = "q-18"; b.textContent = "18+"; it.append(b); }
+        const n = document.createElement("span"); n.className = "q-name"; n.textContent = q.name;
         const s = document.createElement("span"); s.className = "q-status " + (q.status || "planned"); s.textContent = LABEL[q.status] || LABEL.planned;
-        it.append(n, s); list.append(it);
+        it.append(n, s);
+        if (href && !toAdult) it.insertAdjacentHTML("beforeend", '<svg class="q-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></svg>');
+        list.append(it);
       }
       const a = document.createElement("a"); a.className = "q-more"; a.href = "report.html?type=idea"; a.textContent = "เสนอเกมที่อยากให้แปล →";
       box.append(list, a);
