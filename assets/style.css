@@ -774,3 +774,19 @@ footer p { margin: 0; }
   .to-top { width: 38px; height: 38px; right: 12px; bottom: 14px; }
   .to-top svg { width: 18px; height: 18px; }
 }
+
+/* 18+ age gate (adult.html) */
+.age-gate { display: none; }
+html.age-locked { overflow: hidden; }
+html.age-locked main, html.age-locked footer { filter: blur(24px); pointer-events: none; user-select: none; }
+html.age-locked .age-gate { display: grid; place-items: center; position: fixed; inset: 0; z-index: 100; padding: 20px;
+  background: color-mix(in srgb, var(--bg) 60%, transparent); backdrop-filter: blur(6px); }
+.age-box { width: 100%; max-width: 440px; text-align: center; padding: 30px 24px 22px; border-radius: var(--radius);
+  background: var(--card); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0,0,0,.4); animation: rise .35s cubic-bezier(.2,.7,.2,1) both; }
+.age-badge { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; font-family: "Mitr", sans-serif; font-weight: 600; font-size: 1.15rem; color: #fff; background: var(--accent2); }
+.age-box h2 { font-family: "Mitr", sans-serif; font-weight: 500; font-size: 1.3rem; line-height: 1.35; margin: 14px 0 8px; }
+.age-box p { color: var(--muted); margin: 0 0 20px; }
+.age-actions { display: grid; gap: 10px; }
+.age-actions .btn { justify-content: center; }
+.age-box small { display: block; margin-top: 14px; color: var(--muted); font-size: .8rem; }
+@media (prefers-reduced-motion: reduce) { .age-box { animation: none; } }
