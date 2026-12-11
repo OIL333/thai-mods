@@ -205,6 +205,10 @@
       }
       const a = document.createElement("a"); a.className = "q-more"; a.href = "report.html?type=idea"; a.textContent = "เสนอเกมที่อยากให้แปล →";
       box.append(list, a);
+      // when the suggest link drops to its own line, start it at the left (like on phones) instead of
+      // leaving it alone at the far right
+      const fit = () => { box.classList.remove("q-wrapped"); box.classList.toggle("q-wrapped", a.offsetTop >= list.offsetTop + list.offsetHeight - 2); };
+      if ("ResizeObserver" in window) new ResizeObserver(fit).observe(box); else addEventListener("resize", fit);
       box.title = "อาจเปลี่ยนแปลงได้ ยังไม่มีกำหนดเสร็จ";
       box.hidden = false;
       return;
