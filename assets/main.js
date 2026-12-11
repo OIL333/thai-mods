@@ -208,7 +208,7 @@
     const links = [
       { label: "ม็อดเกม", href: isHome ? "#mods" : `${base}index.html#mods`, cur: isHome },
       { label: "ม็อดเกม 18+", href: `${base}adult.html`, cur: isAdult },
-      { label: "ปกเกม Steam ภาษาไทย", href: `${base}covers.html`, cur: curFile === "covers.html" },
+      { label: "ปกและโลโก้ Steam", href: `${base}covers.html`, cur: curFile === "covers.html" },
       { label: "คำถามที่พบบ่อย", href: isHome ? "#faq" : `${base}index.html#faq`, cur: false },
       { label: "แจ้งปัญหา / เสนอแนะ", href: `${base}report.html`, cur: curFile === "report.html" },
       { label: "🍵 เลี้ยงชาเขียว", href: `${base}donate.html`, cur: curFile === "donate.html" },
