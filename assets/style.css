@@ -643,7 +643,7 @@ footer p { margin: 0; }
 .queue-card.compact .q-status { font-size: .76rem; padding: 1px 9px; }
 .queue-card.compact .q-ext { width: 14px; height: 14px; flex: none; margin: 0 4px 0 -2px; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .queue-card.compact a.q-item:hover .q-ext { stroke: var(--accent); }
-#mods > .wrap > .queue-card.compact { margin: 0 0 18px; }
+#mods > .wrap > .queue-card.compact { margin: 0 0 32px; }
 .queue-card.compact .q-more { margin-left: auto; }
 @media (max-width: 640px) { .queue-card.compact .q-more { margin-left: 0; flex-basis: 100%; } .queue-card.compact .q-item { border-radius: 14px; } }
 .covers-link .thumbs { display: flex; flex: none; }
