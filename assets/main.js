@@ -179,7 +179,8 @@
   // ===== translation queue card (SITE.queue): games planned / in progress; hidden when empty =====
   document.querySelectorAll("[data-queue]").forEach(box => {
     const onAdult = (location.pathname.split("/").pop() || "").toLowerCase() === "adult.html";
-    const items = (SITE.queue || []).filter(q => !!q.adult === onAdult);
+    // 18+ page: 18+ games only · home: every game (18+ ones show a badge and link to adult.html, name only, no picture)
+    const items = (SITE.queue || []).filter(q => !onAdult || q.adult);
     if (!items.length) return;
     const LABEL = { planned: "วางแผนไว้", translating: "กำลังแปล", testing: "กำลังทดสอบ" };
     if (box.classList.contains("compact")) {
@@ -188,7 +189,8 @@
       const list = document.createElement("span"); list.className = "q-list";
       for (const q of items) {
         const it = document.createElement("span"); it.className = "q-item";
-        const n = document.createElement("span"); n.className = "q-name"; n.textContent = q.name;
+        const n = document.createElement(q.adult && !onAdult ? "a" : "span"); n.className = "q-name"; n.textContent = q.name;
+        if (q.adult && !onAdult) { n.href = "adult.html"; const b = document.createElement("span"); b.className = "badge adult"; b.textContent = "18+"; it.append(b); }
         const s = document.createElement("span"); s.className = "q-status " + (q.status || "planned"); s.textContent = LABEL[q.status] || LABEL.planned;
         it.append(n, s); list.append(it);
       }

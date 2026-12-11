@@ -634,6 +634,10 @@ footer p { margin: 0; }
 .queue-card.compact > b { font-family: "Mitr", sans-serif; font-weight: 500; color: var(--text); }
 .queue-card.compact .q-list { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .queue-card.compact .q-item { display: inline-flex; align-items: center; gap: 8px; }
+.queue-card.compact a.q-name { color: var(--text); text-decoration: none; }
+.queue-card.compact a.q-name:hover { text-decoration: underline; }
+.queue-card.compact .q-name { font-weight: 600; }
+#mods > .wrap > .queue-card.compact { margin: 0 0 18px; }
 .queue-card.compact .q-more { margin-left: auto; }
 @media (max-width: 640px) { .queue-card.compact .q-more { margin-left: 0; flex-basis: 100%; } }
 .covers-link .thumbs { display: flex; flex: none; }
