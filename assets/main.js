@@ -180,7 +180,7 @@
   document.querySelectorAll("[data-queue]").forEach(box => {
     const onAdult = (location.pathname.split("/").pop() || "").toLowerCase() === "adult.html";
     // 18+ page: 18+ games only · home: every game (18+ ones show a badge and link to adult.html, name only, no picture)
-    const items = (SITE.queue || []).filter(q => !onAdult || q.adult);
+    const items = (SITE.queue || []).filter(q => !onAdult || q.adult).sort((x, y) => !!x.adult - !!y.adult); // all-ages first
     if (!items.length) return;
     const LABEL = { planned: "วางแผนไว้", translating: "กำลังแปล", testing: "กำลังทดสอบ" };
     if (box.classList.contains("compact")) {

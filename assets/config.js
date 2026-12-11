@@ -109,6 +109,7 @@ window.SITE = {
   // status: "planned" = วางแผนไว้, "translating" = กำลังแปล, "testing" = กำลังทดสอบ · ไม่ใส่วันเสร็จ
   queue: [
     { name: "Quickie: A Love Hotel Story", adult: true, status: "planned" },
+    { name: "TEVI", adult: false, status: "planned" },
   ],
   donate: {
     accountName: "กษิดิ์เดช ปทุมมาศ",
