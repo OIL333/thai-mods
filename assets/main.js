@@ -37,21 +37,6 @@
   handleHash(true);
   window.addEventListener("hashchange", () => handleHash(false));
 
-  // ===== 18+ age gate (adult.html): the inline head script adds html.age-locked; confirm = remember 30 days =====
-  const ageOk = document.getElementById("ageOk");
-  if (ageOk && document.documentElement.classList.contains("age-locked")) {
-    const behind = document.querySelectorAll("body > header, main, footer");
-    behind.forEach(e => { e.inert = true; });
-    setTimeout(() => ageOk.focus({ preventScroll: true }), 60);
-    ageOk.addEventListener("click", () => {
-      try { localStorage.setItem("age18ok", String(Date.now())); } catch (e) {}
-      behind.forEach(e => { e.inert = false; });
-      document.documentElement.classList.remove("age-locked");
-      const target = location.hash && document.getElementById(location.hash.slice(1));
-      if (target) { target.scrollIntoView({ block: "start" }); handleHash(false); }
-    });
-  }
-
   // hero numbers come from the game list, so adding a game updates them
   const mods = Object.values(SITE.mods);
   document.querySelectorAll('[data-stat="games"]').forEach(b => { b.dataset.count = mods.length; b.textContent = mods.length; });
