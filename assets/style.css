@@ -639,7 +639,10 @@ footer p { margin: 0; }
   transition: border-color .2s, background-color .2s, transform .2s; }
 .queue-card.compact a.q-item:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); transform: translateY(-1px); }
 .queue-card.compact .q-name { font-weight: 600; }
-.queue-card.compact .q-18 { font-size: .72rem; font-weight: 700; line-height: 1.5; padding: 0 7px; border-radius: 999px; color: var(--accent2); border: 1px solid color-mix(in srgb, var(--accent2) 60%, transparent); }
+.queue-card.compact .q-18 { font-size: .72rem; font-weight: 700; line-height: 1.5; padding: 0 7px; border-radius: 999px; color: color-mix(in srgb, var(--accent2) 60%, #fff); background: color-mix(in srgb, var(--accent2) 18%, transparent); border: 1px solid color-mix(in srgb, var(--accent2) 70%, transparent); }
+/* light theme: the plain accent already has enough contrast on a light chip */
+:root[data-theme="light"] .queue-card.compact .q-18 { color: var(--accent2); background: color-mix(in srgb, var(--accent2) 8%, transparent); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .queue-card.compact .q-18 { color: var(--accent2); background: color-mix(in srgb, var(--accent2) 8%, transparent); } }
 .queue-card.compact .q-status { font-size: .76rem; padding: 1px 9px; }
 .queue-card.compact .q-ext { width: 14px; height: 14px; flex: none; margin: 0 4px 0 -2px; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .queue-card.compact a.q-item:hover .q-ext { stroke: var(--accent); }
