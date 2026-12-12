@@ -105,11 +105,11 @@ window.SITE = {
       notice: "",
     },
     helltaker: {
-      version: "1.0.0", tag: "helltaker-v1.0.0", file: "Helltaker-ThaiMod-v1.0.0.zip",
+      version: "1.0.1", tag: "helltaker-v1.0.1", file: "Helltaker-ThaiMod-v1.0.1.zip",
       name: "Helltaker",
       short: "Helltaker", adult: false,
       aliases: ["เฮลล์เทกเกอร์", "เฮลเทคเกอร์", "นรก", "ปีศาจ", "สาวปีศาจ", "ลูซิเฟอร์", "เอ็กแซมเทกเกอร์", "examtaker", "helltaker", "lucifer"],
-      added: "2026-12-12", lines: 559, gameVer: "", size: 2054804, date: "2026-12-12",
+      added: "2026-12-12", lines: 559, gameVer: "", size: 2054808, date: "2026-12-12",
       store: "https://store.steampowered.com/app/1289310/",
       notice: "",
     },
