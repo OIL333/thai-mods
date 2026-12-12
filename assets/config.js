@@ -104,6 +104,15 @@ window.SITE = {
       store: "https://store.steampowered.com/app/2891020/",
       notice: "",
     },
+    helltaker: {
+      version: "1.0.0", tag: "helltaker-v1.0.0", file: "Helltaker-ThaiMod-v1.0.0.zip",
+      name: "Helltaker",
+      short: "Helltaker", adult: false,
+      aliases: ["เฮลล์เทกเกอร์", "เฮลเทคเกอร์", "นรก", "ปีศาจ", "สาวปีศาจ", "ลูซิเฟอร์", "เอ็กแซมเทกเกอร์", "examtaker", "helltaker", "lucifer"],
+      added: "2026-12-12", lines: 559, gameVer: "", size: 2054804, date: "2026-12-12",
+      store: "https://store.steampowered.com/app/1289310/",
+      notice: "",
+    },
   },
   // คิวแปล: เกมที่วางแผน/กำลังแปล (แสดงเป็นการ์ด "คิวแปล" ใต้รายการเกม · adult: true = แสดงในหน้า 18+ · ว่าง [] = ซ่อนการ์ด)
   // status: "planned" = วางแผนไว้, "translating" = กำลังแปล, "testing" = กำลังทดสอบ · ไม่ใส่วันเสร็จ
