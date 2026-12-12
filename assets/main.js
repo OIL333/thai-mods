@@ -184,32 +184,27 @@
     if (!items.length) return;
     const LABEL = { planned: "วางแผนไว้", translating: "กำลังแปล", testing: "กำลังทดสอบ" };
     if (box.classList.contains("compact")) {
-      // one-line bar at the top of the page: clock · คิวแปล · name (status) … · suggest link
-      box.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><b>คิวแปล</b>';
-      const list = document.createElement("span"); list.className = "q-list";
+      // header row (clock · คิวแปล · suggest link) over a grid of equal tiles; each tile links to the game's Steam page
+      // (18+ too: no mod exists yet, so adult.html has nothing for it). Redesigned 2026-12-12: the old one-line chips
+      // wrapped unevenly at mid widths and on phones.
+      const top = document.createElement("div"); top.className = "q-top";
+      top.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'
+        + '<span class="q-title"><b>คิวแปล</b><small>เกมที่จะแปลต่อไป · ยังไม่มีกำหนดเสร็จ</small></span>'
+        + '<a class="q-more" href="report.html?type=idea">เสนอเกม<span class="q-long">ที่อยากให้แปล</span> <span aria-hidden="true">→</span></a>';
+      const list = document.createElement("div"); list.className = "q-list";
       for (const q of items) {
-        // each game is one chip linking to its Steam store page (18+ too: no mod exists yet, so adult.html has nothing for it)
-        const toAdult = false;
-        const href = toAdult ? "adult.html" : q.store;
-        const it = document.createElement(href ? "a" : "span"); it.className = "q-item";
-        if (href) {
-          it.href = href;
-          if (!toAdult) { it.target = "_blank"; it.rel = "noopener"; it.title = "ดูเกมนี้บน Steam"; }
-        }
-        if (q.adult) { const b = document.createElement("span"); b.className = "q-18"; b.textContent = "18+"; it.append(b); }
+        const it = document.createElement(q.store ? "a" : "div"); it.className = "q-item";
+        if (q.store) { it.href = q.store; it.target = "_blank"; it.rel = "noopener"; it.title = "ดูเกมนี้บน Steam"; }
         const n = document.createElement("span"); n.className = "q-name"; n.textContent = q.name;
+        const meta = document.createElement("span"); meta.className = "q-meta";
+        if (q.adult) { const b = document.createElement("span"); b.className = "q-18"; b.textContent = "18+"; meta.append(b); }
         const s = document.createElement("span"); s.className = "q-status " + (q.status || "planned"); s.textContent = LABEL[q.status] || LABEL.planned;
-        it.append(n, s);
-        if (href && !toAdult) it.insertAdjacentHTML("beforeend", '<svg class="q-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></svg>');
+        meta.append(s);
+        if (q.store) meta.insertAdjacentHTML("beforeend", '<span class="q-steam">Steam<svg class="q-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></svg></span>');
+        it.append(n, meta);
         list.append(it);
       }
-      const a = document.createElement("a"); a.className = "q-more"; a.href = "report.html?type=idea"; a.textContent = "เสนอเกมที่อยากให้แปล →";
-      box.append(list, a);
-      // when the suggest link drops to its own line, start it at the left (like on phones) instead of
-      // leaving it alone at the far right
-      const fit = () => { box.classList.remove("q-wrapped"); box.classList.toggle("q-wrapped", a.offsetTop >= list.offsetTop + list.offsetHeight - 2); };
-      if ("ResizeObserver" in window) new ResizeObserver(fit).observe(box); else addEventListener("resize", fit);
-      box.title = "อาจเปลี่ยนแปลงได้ ยังไม่มีกำหนดเสร็จ";
+      box.append(top, list);
       box.hidden = false;
       return;
     }
