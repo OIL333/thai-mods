@@ -518,30 +518,6 @@
 
     tools.append(strip, sRow);
 
-    // Keep the strip to two rows when there are many games; the rest open with a button
-    const more = document.createElement("button");
-    more.type = "button";
-    more.className = "quick-more";
-    more.hidden = true;
-    let stripOpen = false;
-    function clampStrip() {
-      const items = [...strip.children];
-      items.forEach(el => el.classList.remove("q-extra"));
-      more.hidden = true;
-      if (getComputedStyle(strip).display !== "grid") return;
-      const tops = [...new Set(items.map(el => el.offsetTop))].sort((x, y) => x - y);
-      if (tops.length <= 2) return;
-      const extra = items.filter(el => el.offsetTop > tops[1]);
-      more.hidden = false;
-      more.textContent = stripOpen ? "ย่อรายการเกม" : `ดูทั้งหมด ${items.length} เกม (+${extra.length})`;
-      more.setAttribute("aria-expanded", String(stripOpen));
-      if (!stripOpen) extra.forEach(el => el.classList.add("q-extra"));
-    }
-    more.addEventListener("click", () => { stripOpen = !stripOpen; clampStrip(); });
-    strip.after(more);
-    clampStrip();
-    let clampT;
-    addEventListener("resize", () => { clearTimeout(clampT); clampT = setTimeout(clampStrip, 120); });
     modsGrid.before(tools);
 
     // Empty search state
@@ -807,4 +783,60 @@
           .then(() => { veil.remove(); switching = false; })));
     });
   };
+})();
+
+/* Long rows of game tiles (quick strip on index/adult, cover grid on covers.html):
+   wide screens show two rows and hide the rest behind a "show all" button;
+   phones scroll the row sideways, so show a fade on the edge and a one-time swipe hint. */
+(function () {
+  const rows = [...document.querySelectorAll(".quick-strip, .cover-grid")];
+  if (!rows.length) return;
+  const sideways = el => /auto|scroll/.test(getComputedStyle(el).overflowX);
+  for (const row of rows) {
+    const items = () => [...row.children];
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "row-more";
+    more.hidden = true;
+    let open = false;
+    const hint = document.createElement("p");
+    hint.className = "swipe-hint";
+    hint.hidden = true;
+    hint.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7 3 12l5 5M16 7l5 5-5 5M3 12h18"/></svg>ปัดซ้าย-ขวาเพื่อดูเกมอื่น';
+    row.after(more, hint);
+    let swiped = false;
+    function edges() {
+      const max = row.scrollWidth - row.clientWidth;
+      row.classList.toggle("fade-l", row.scrollLeft > 4);
+      row.classList.toggle("fade-r", row.scrollLeft < max - 4);
+    }
+    function layout() {
+      items().forEach(el => el.classList.remove("row-extra"));
+      more.hidden = true;
+      row.classList.remove("fade-l", "fade-r");
+      if (sideways(row)) {
+        const scrollable = row.scrollWidth > row.clientWidth + 4;
+        hint.hidden = !scrollable || swiped;
+        if (scrollable) edges();
+        return;
+      }
+      hint.hidden = true;
+      const list = items();
+      const tops = [...new Set(list.map(el => el.offsetTop))].sort((x, y) => x - y);
+      if (tops.length <= 2) return;
+      const extra = list.filter(el => el.offsetTop > tops[1]);
+      more.hidden = false;
+      more.textContent = open ? "ย่อรายการเกม" : `ดูทั้งหมด ${list.length} เกม (+${extra.length})`;
+      more.setAttribute("aria-expanded", String(open));
+      if (!open) extra.forEach(el => el.classList.add("row-extra"));
+    }
+    more.addEventListener("click", () => { open = !open; layout(); });
+    row.addEventListener("scroll", () => {
+      edges();
+      if (!swiped && row.scrollLeft > 20) { swiped = true; hint.hidden = true; }
+    }, { passive: true });
+    layout();
+    let t;
+    addEventListener("resize", () => { clearTimeout(t); t = setTimeout(layout, 120); });
+  }
 })();
