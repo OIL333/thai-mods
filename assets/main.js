@@ -517,6 +517,31 @@
     onLiveDates = () => { if (curSort === "updated") applySort("updated", true); };
 
     tools.append(strip, sRow);
+
+    // Keep the strip to two rows when there are many games; the rest open with a button
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "quick-more";
+    more.hidden = true;
+    let stripOpen = false;
+    function clampStrip() {
+      const items = [...strip.children];
+      items.forEach(el => el.classList.remove("q-extra"));
+      more.hidden = true;
+      if (getComputedStyle(strip).display !== "grid") return;
+      const tops = [...new Set(items.map(el => el.offsetTop))].sort((x, y) => x - y);
+      if (tops.length <= 2) return;
+      const extra = items.filter(el => el.offsetTop > tops[1]);
+      more.hidden = false;
+      more.textContent = stripOpen ? "ย่อรายการเกม" : `ดูทั้งหมด ${items.length} เกม (+${extra.length})`;
+      more.setAttribute("aria-expanded", String(stripOpen));
+      if (!stripOpen) extra.forEach(el => el.classList.add("q-extra"));
+    }
+    more.addEventListener("click", () => { stripOpen = !stripOpen; clampStrip(); });
+    strip.after(more);
+    clampStrip();
+    let clampT;
+    addEventListener("resize", () => { clearTimeout(clampT); clampT = setTimeout(clampStrip, 120); });
     modsGrid.before(tools);
 
     // Empty search state
