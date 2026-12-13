@@ -113,12 +113,20 @@ window.SITE = {
       store: "https://store.steampowered.com/app/1289310/",
       notice: "",
     },
+    quickie: {
+      version: "1.0.0", tag: "quickie-v1.0.0", file: "Quickie-ThaiMod-v1.0.0.zip",
+      name: "Quickie: A Love Hotel Story",
+      short: "Quickie", adult: true,
+      aliases: ["ควิกกี้", "โรงแรมม่านรูด", "เรื่องรักโรงแรมม่านรูด", "ม่านรูด", "quickie", "love hotel", "oppai"],
+      added: "2026-12-13", lines: 21526, gameVer: "1.0.3", size: 1499859, date: "2026-12-13",
+      store: "https://store.steampowered.com/app/1517850/",
+      notice: "",
+    },
   },
   // คิวแปล: เกมที่วางแผน/กำลังแปล (แสดงเป็นการ์ด "คิวแปล" ใต้รายการเกม · adult: true = แสดงในหน้า 18+ · ว่าง [] = ซ่อนการ์ด)
   // status: "planned" = วางแผนไว้, "translating" = กำลังแปล, "testing" = กำลังทดสอบ · ไม่ใส่วันเสร็จ
   // store = หน้า Steam (กดที่ชื่อเกมแล้วเปิดแท็บใหม่ · เกม 18+ ในหน้าแรกจะพาไปหน้า 18+ แทน)
   queue: [
-    { name: "Quickie: A Love Hotel Story", adult: true, status: "translating", store: "https://store.steampowered.com/app/1517850/" },
     { name: "TEVI", adult: false, status: "planned", store: "https://store.steampowered.com/app/2230650/" },
   ],
   donate: {
