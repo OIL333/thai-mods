@@ -109,7 +109,20 @@
           const card = document.getElementById(id);
           const badges = card && card.querySelector(".badges");
           const info = data.games[id];
-          if (!badges || !m.build || !info || !info.build) continue;
+          if (!card || !info) continue;
+          // Live Steam THB price + sale badge inside the "ดูเกมนี้บน Steam" button
+          const storeBtn = card.querySelector(`[data-store="${id}"]`);
+          const pr = info.price;
+          if (storeBtn && pr) {
+            if (pr.free) {
+              storeBtn.innerHTML = 'ดูเกมนี้บน Steam <span class="st-price free">ฟรี</span> ↗';
+            } else if (pr.discount > 0 && pr.final) {
+              storeBtn.innerHTML = `ดูเกมนี้บน Steam <span class="st-sale"><b>-${pr.discount}%</b>${pr.initial ? `<s>${pr.initial}</s>` : ""}<strong>${pr.final}</strong></span> ↗`;
+            } else if (pr.final) {
+              storeBtn.innerHTML = `ดูเกมนี้บน Steam <span class="st-price">${pr.final}</span> ↗`;
+            }
+          }
+          if (!badges || !m.build || !info.build) continue;
           const match = String(m.build) === String(info.build);
           const btn = document.createElement("button");
           btn.type = "button";

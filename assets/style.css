@@ -852,3 +852,27 @@ picture.wp { display: contents; }
 .build-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .build-links a { color: var(--accent); font-weight: 600; font-size: .82rem; text-decoration: none; }
 .build-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ===== Steam Store live THB price + sale badge inside .store button ===== */
+.store { flex-wrap: wrap; row-gap: 4px; }
+.st-price {
+  display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 6px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  color: var(--text); font-size: .84rem; font-weight: 700; letter-spacing: .2px;
+}
+.st-price.free {
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+  color: var(--ok);
+}
+.st-sale {
+  display: inline-flex; align-items: center; gap: 6px; padding: 1px 8px 1px 3px; border-radius: 7px;
+  background: color-mix(in srgb, var(--ok) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent);
+  font-size: .84rem;
+}
+.st-sale b {
+  background: var(--ok); color: #07140d; padding: 1px 6px; border-radius: 5px;
+  font-size: .78rem; font-weight: 800; letter-spacing: .2px;
+}
+.st-sale s { color: var(--muted); font-weight: 500; font-size: .78rem; text-decoration-thickness: 1.5px; }
+.st-sale strong { color: var(--ok); font-weight: 700; }
