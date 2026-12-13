@@ -911,11 +911,5 @@ picture.wp { display: contents; }
 .st-sale s { color: var(--muted); font-weight: 500; font-size: .78rem; text-decoration-thickness: 1.5px; }
 .st-sale strong { color: var(--ok); font-weight: 700; }
 
-/* ===== Green tea cup inline SVG icon (replaces 🍵 emoji) ===== */
-.tea-ico {
-  width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em;
-  fill: none; stroke: var(--tea); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
-}
-.tea-ico path:first-child { fill: color-mix(in srgb, var(--tea) 22%, transparent); }
-header.top nav a:has(.tea-ico), footer .foot-links a:has(.tea-ico) { display: inline-flex; align-items: center; gap: 5px; }
-h1 .tea-ico { width: 1em; height: 1em; vertical-align: -0.14em; margin-right: 8px; stroke-width: 2.1; }
+.mode button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.mode button .ico { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
