@@ -831,9 +831,25 @@ footer p { margin: 0; }
 .btn.btn-report, .btn.btn-link {
   padding: 10px 15px; font-size: .92rem; color: var(--muted); font-weight: 500;
 }
-.btn.btn-report:hover { color: var(--text); border-color: var(--accent2); }
-.btn.btn-link:hover { color: var(--text); border-color: var(--accent); }
-.btn.btn-link.copied { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 60%, transparent); }
+.mod .actions .btn[data-open]:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg2));
+}
+.btn.btn-report:hover {
+  color: var(--text); border-color: var(--accent2);
+  background: color-mix(in srgb, var(--accent2) 10%, var(--bg2));
+}
+.btn.btn-report:hover .ico { stroke: var(--accent2); }
+.btn.btn-link:hover {
+  color: var(--text); border-color: #9d6cf0;
+  background: color-mix(in srgb, #9d6cf0 12%, var(--bg2));
+}
+.btn.btn-link:hover .ico { stroke: #9d6cf0; }
+.btn.btn-link.copied, .btn.btn-link.copied:hover {
+  color: var(--ok); border-color: color-mix(in srgb, var(--ok) 60%, transparent);
+  background: color-mix(in srgb, var(--ok) 12%, var(--bg2));
+}
+.btn.btn-link.copied .ico { stroke: var(--ok); }
 
 .to-top {
   position: fixed; right: 20px; bottom: 20px; z-index: 20; width: 44px; height: 44px;
