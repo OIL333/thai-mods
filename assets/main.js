@@ -132,18 +132,13 @@
           const panel = document.createElement("div");
           panel.className = "build-panel" + (match ? "" : " warn");
           panel.hidden = true;
-          const appid = info.appid || (m.store && (m.store.match(/\/app\/(\d+)/) || [])[1]);
-          const steamdbUrl = appid ? `https://steamdb.info/app/${appid}/patchnotes/` : "";
           panel.innerHTML =
             `<div class="build-cols">` +
               `<div class="build-col"><small>ม็อดทดสอบกับ Steam Build</small><b>${m.build}</b></div>` +
               `<div class="build-col"><small>ล่าสุดบน Steam</small><b class="${match ? "ok" : "warn"}">${info.build}</b></div>` +
             `</div>` +
             `<p class="build-note">${match ? "ตรงกับตัวเกมเวอร์ชันล่าสุดบน Steam พร้อมใช้งาน" : "เกมมีอัปเดตใหม่ ม็อดอาจยังใช้งานได้ปกติ หากพบปัญหาสามารถแจ้งได้เลย"}</p>` +
-            `<div class="build-links">` +
-              (steamdbUrl ? `<a href="${steamdbUrl}" target="_blank" rel="noopener">ดูแพตช์บน SteamDB ↗</a>` : "") +
-              (!match ? `<a href="report.html?game=${encodeURIComponent(id)}">แจ้งปัญหา →</a>` : "") +
-            `</div>`;
+            (!match ? `<div class="build-links"><a href="report.html?game=${encodeURIComponent(id)}">แจ้งปัญหา →</a></div>` : "");
 
           btn.addEventListener("click", () => {
             const next = panel.hidden;
