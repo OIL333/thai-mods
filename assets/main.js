@@ -62,11 +62,15 @@
         item.textContent = t;
         p.append(item);
       });
+      const s1 = document.createElement("span"); s1.className = "sep"; s1.textContent = "·";
+      const covA = document.createElement("a");
+      covA.href = m.adult ? "covers.html#steam-covers-18" : "covers.html#steam-covers";
+      covA.textContent = "ปก/โลโก้ Steam";
       const s = document.createElement("span"); s.className = "sep"; s.textContent = "·";
       const a = document.createElement("a");
       a.href = `${SITE.repo}/releases/tag/${m.tag}`; a.target = "_blank"; a.rel = "noopener";
       a.textContent = "ดูว่าแก้อะไรบ้าง ↗";
-      p.append(s, a);
+      p.append(s1, covA, s, a);
     });
   }
   for (const [id, m] of Object.entries(SITE.mods)) if (m.size) meta(id, m.size, m.date);
