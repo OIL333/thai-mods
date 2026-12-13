@@ -129,8 +129,8 @@
           panel.className = "build-panel" + (match ? "" : " warn");
           panel.innerHTML =
             `<div class="build-cols">` +
-              `<div class="build-col"><small>ม็อดทดสอบกับ Steam Build</small><b>${m.build}</b></div>` +
-              `<div class="build-col"><small>ล่าสุดบน Steam</small><b class="${match ? "ok" : "warn"}">${info.build}</b></div>` +
+              `<div class="build-col"><small>ม็อดทดสอบกับ Build</small><b>${m.build}</b></div>` +
+              `<div class="build-col"><small>Build ล่าสุดบน Steam</small><b class="${match ? "ok" : "warn"}">${info.build}</b></div>` +
             `</div>` +
             `<p class="build-note">${match ? "ตรงกับตัวเกมเวอร์ชันล่าสุดบน Steam พร้อมใช้งาน" : "เกมมีอัปเดตใหม่ ม็อดอาจยังใช้งานได้ปกติ หากพบปัญหาสามารถแจ้งได้เลย"}</p>` +
             (!match ? `<div class="build-links"><a href="report.html?game=${encodeURIComponent(id)}">แจ้งปัญหา →</a></div>` : "");
