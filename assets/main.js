@@ -1,10 +1,14 @@
 /* Shared page behaviour (index.html, donate.html, report.html). Links and data come from config.js. */
 (function () {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const icoSteam = '<svg class="st-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.98 0a12 12 0 0 0-11.9 10.67l6.43 2.66a3.4 3.4 0 0 1 1.92-.59l2.86-4.14v-.06a4.54 4.54 0 1 1 4.54 4.54h-.1l-4.08 2.91c0 .05.01.1.01.15a3.41 3.41 0 0 1-6.75.67L.29 14.9A12 12 0 1 0 11.98 0zm-4.4 18.25-1.47-.61a2.55 2.55 0 0 0 4.68.18 2.56 2.56 0 0 0-1.37-3.35 2.5 2.5 0 0 0-1.35-.16l1.52.63a1.88 1.88 0 1 1-1.45 3.47l-.56-.16zm8.25-6.71a3.03 3.03 0 1 0 0-6.06 3.03 3.03 0 0 0 0 6.06zm0-5.3a2.27 2.27 0 1 1 0 4.54 2.27 2.27 0 0 1 0-4.54z"/></svg>';
   for (const [id, m] of Object.entries(SITE.mods)) {
     document.querySelectorAll(`[data-dl="${id}"]`).forEach(a => a.href = `${SITE.repo}/releases/download/${m.tag}/${m.file}`);
     document.querySelectorAll(`[data-ver="${id}"]`).forEach(b => b.textContent = "v" + m.version);
-    document.querySelectorAll(`[data-store="${id}"]`).forEach(a => { if (m.store) a.href = m.store; else a.remove(); });
+    document.querySelectorAll(`[data-store="${id}"]`).forEach(a => {
+      if (m.store) { a.href = m.store; a.innerHTML = `${icoSteam}<span>ดูเกมนี้บน Steam</span> ↗`; }
+      else a.remove();
+    });
   }
   // optional warning on a game card (config.js notice, e.g. the game updated and the mod doesn't work with it yet)
   for (const [id, m] of Object.entries(SITE.mods)) {
@@ -114,11 +118,11 @@
           const pr = info.price;
           if (storeBtn && pr) {
             if (pr.free) {
-              storeBtn.innerHTML = 'ดูเกมนี้บน Steam <span class="st-price free">ฟรี</span> ↗';
+              storeBtn.innerHTML = `${icoSteam}<span>ดูเกมนี้บน Steam</span> <span class="st-price free">ฟรี</span> ↗`;
             } else if (pr.discount > 0 && pr.final) {
-              storeBtn.innerHTML = `ดูเกมนี้บน Steam <span class="st-sale"><b>-${pr.discount}%</b>${pr.initial ? `<s>${pr.initial}</s>` : ""}<strong>${pr.final}</strong></span> ↗`;
+              storeBtn.innerHTML = `${icoSteam}<span>ดูเกมนี้บน Steam</span> <span class="st-sale"><b>-${pr.discount}%</b>${pr.initial ? `<s>${pr.initial}</s>` : ""}<strong>${pr.final}</strong></span> ↗`;
             } else if (pr.final) {
-              storeBtn.innerHTML = `ดูเกมนี้บน Steam <span class="st-price">${pr.final}</span> ↗`;
+              storeBtn.innerHTML = `${icoSteam}<span>ดูเกมนี้บน Steam</span> <span class="st-price">${pr.final}</span> ↗`;
             }
           }
           if (!badges || !m.build || !info.build) continue;
@@ -238,27 +242,30 @@
     if (!items.length) return;
     const LABEL = { planned: "วางแผนไว้", translating: "กำลังแปล", testing: "กำลังทดสอบ" };
     if (box.classList.contains("compact")) {
-      // header row (clock · คิวแปล · suggest link) over a grid of equal tiles; each tile links to the game's Steam page
-      // (18+ too: no mod exists yet, so adult.html has nothing for it). Redesigned 2026-12-12: the old one-line chips
-      // wrapped unevenly at mid widths and on phones.
-      const top = document.createElement("div"); top.className = "q-top";
-      top.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'
-        + '<span class="q-title"><b>คิวแปล</b><small>เกมที่จะแปลต่อไป · ยังไม่มีกำหนดเสร็จ</small></span>'
-        + '<a class="q-more" href="report.html?type=idea">เสนอเกม<span class="q-long">ที่อยากให้แปล</span> <span aria-hidden="true">→</span></a>';
-      const list = document.createElement("div"); list.className = "q-list";
+      // Sleek single-row queue bar: label · compact game chip(s) · suggest CTA
+      const label = document.createElement("span");
+      label.className = "q-label";
+      label.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><b>คิวแปลถัดไป</b>';
+      const list = document.createElement("div");
+      list.className = "q-list";
       for (const q of items) {
-        const it = document.createElement(q.store ? "a" : "div"); it.className = "q-item";
+        const it = document.createElement(q.store ? "a" : "span");
+        it.className = "q-chip";
         if (q.store) { it.href = q.store; it.target = "_blank"; it.rel = "noopener"; it.title = "ดูเกมนี้บน Steam"; }
-        const n = document.createElement("span"); n.className = "q-name"; n.textContent = q.name;
-        const meta = document.createElement("span"); meta.className = "q-meta";
-        if (q.adult) { const b = document.createElement("span"); b.className = "q-18"; b.textContent = "18+"; meta.append(b); }
+        if (q.store) it.insertAdjacentHTML("beforeend", icoSteam);
+        const n = document.createElement("strong"); n.className = "q-name"; n.textContent = q.name;
+        it.append(n);
+        if (q.adult) { const b = document.createElement("span"); b.className = "q-18"; b.textContent = "18+"; it.append(b); }
         const s = document.createElement("span"); s.className = "q-status " + (q.status || "planned"); s.textContent = LABEL[q.status] || LABEL.planned;
-        meta.append(s);
-        if (q.store) meta.insertAdjacentHTML("beforeend", '<span class="q-steam">Steam<svg class="q-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></svg></span>');
-        it.append(n, meta);
+        it.append(s);
+        if (q.store) it.insertAdjacentHTML("beforeend", '<span class="q-arr" aria-hidden="true">↗</span>');
         list.append(it);
       }
-      box.append(top, list);
+      const more = document.createElement("a");
+      more.className = "q-more";
+      more.href = "report.html?type=idea";
+      more.innerHTML = 'เสนอเกม<span class="q-long">ที่อยากให้แปล</span> <span aria-hidden="true">→</span>';
+      box.append(label, list, more);
       box.hidden = false;
       return;
     }
