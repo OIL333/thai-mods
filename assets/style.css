@@ -607,11 +607,16 @@ footer p { margin: 0; }
 
 /* link box on the home page to the separate 18+ page */
 .adult-link { margin-top: 28px; display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-radius: var(--radius);
-  background: var(--card); border: 1px dashed var(--line); color: var(--text); text-decoration: none; transition: border-color .2s, transform .2s; }
-.adult-link:hover { border-color: var(--accent2); transform: translateY(-2px); }
+  background: var(--card); border: 1px solid var(--line); color: var(--text); text-decoration: none; transition: border-color .2s, background-color .2s, transform .2s; }
+.adult-link:hover { border-color: var(--accent2); background: color-mix(in srgb, var(--accent2) 6%, var(--card)); transform: translateY(-2px); }
+.adult-link:hover .arrow { color: var(--accent2); }
+.adult-link.covers-link:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--card)); }
+.adult-link.covers-link:hover .arrow { color: var(--accent); }
+.adult-link.general-link:hover { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 6%, var(--card)); }
+.adult-link.general-link:hover .arrow { color: var(--ok); }
 .adult-link b { display: block; font-family: "Mitr", sans-serif; font-weight: 500; }
 .adult-link small { color: var(--muted); font-size: .88rem; }
-.adult-link .arrow { margin-left: auto; color: var(--muted); font-size: 1.3rem; }
+.adult-link .arrow { margin-left: auto; color: var(--muted); font-size: 1.3rem; transition: color .2s; }
 .covers-link { margin-top: 14px; }
 /* translation queue card (main.js renders SITE.queue into [data-queue]) */
 .queue-card { margin-top: 28px; padding: 16px 20px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); }
@@ -701,7 +706,7 @@ footer p { margin: 0; }
 .more-links .adult-link { margin-top: 0; height: 100%; }
 @media (max-width: 760px) { .more-links { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
 /* same-width left slot on both link cards so their titles start at the same x (3 thumbs = 30*3 - 12*2 = 66px) */
-.adult-link > .badge.adult { flex: none; min-width: 66px; text-align: center; padding: 3px 0; font-weight: 600; }
+.adult-link > .badge.adult, .adult-link > .badge.ok { flex: none; min-width: 66px; text-align: center; padding: 3px 0; font-weight: 600; }
 
 /* theme switch veil (main.js): fades in the new background colour, then out */
 .theme-veil { position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; opacity: 0; will-change: opacity; }
