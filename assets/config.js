@@ -118,7 +118,7 @@ window.SITE = {
   // status: "planned" = วางแผนไว้, "translating" = กำลังแปล, "testing" = กำลังทดสอบ · ไม่ใส่วันเสร็จ
   // store = หน้า Steam (กดที่ชื่อเกมแล้วเปิดแท็บใหม่ · เกม 18+ ในหน้าแรกจะพาไปหน้า 18+ แทน)
   queue: [
-    { name: "Quickie: A Love Hotel Story", adult: true, status: "planned", store: "https://store.steampowered.com/app/1517850/" },
+    { name: "Quickie: A Love Hotel Story", adult: true, status: "translating", store: "https://store.steampowered.com/app/1517850/" },
     { name: "TEVI", adult: false, status: "planned", store: "https://store.steampowered.com/app/2230650/" },
   ],
   donate: {
