@@ -137,9 +137,13 @@
           btn.setAttribute("aria-expanded", "false");
           btn.innerHTML = `<i class="dot" aria-hidden="true"></i><span>${match ? "รองรับตัวเกมล่าสุด" : "ตัวเกมมีอัปเดตใหม่"}</span>${chevSvg}`;
 
+          const wrap = document.createElement("div");
+          wrap.className = "build-wrap";
+          wrap.inert = true;
+          const inner = document.createElement("div");
+          inner.className = "build-inner";
           const panel = document.createElement("div");
           panel.className = "build-panel" + (match ? "" : " warn");
-          panel.hidden = true;
           panel.innerHTML =
             `<div class="build-cols">` +
               `<div class="build-col"><small>ม็อดทดสอบกับ Steam Build</small><b>${m.build}</b></div>` +
@@ -147,14 +151,17 @@
             `</div>` +
             `<p class="build-note">${match ? "ตรงกับตัวเกมเวอร์ชันล่าสุดบน Steam พร้อมใช้งาน" : "เกมมีอัปเดตใหม่ ม็อดอาจยังใช้งานได้ปกติ หากพบปัญหาสามารถแจ้งได้เลย"}</p>` +
             (!match ? `<div class="build-links"><a href="report.html?game=${encodeURIComponent(id)}">แจ้งปัญหา →</a></div>` : "");
+          inner.append(panel);
+          wrap.append(inner);
 
           btn.addEventListener("click", () => {
-            const next = panel.hidden;
-            panel.hidden = !next;
+            const next = !wrap.classList.contains("open");
+            wrap.classList.toggle("open", next);
+            wrap.inert = !next;
             btn.setAttribute("aria-expanded", String(next));
           });
           badges.append(btn);
-          badges.after(panel);
+          badges.after(wrap);
         }
       }).catch(() => {});
   }
