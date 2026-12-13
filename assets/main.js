@@ -51,7 +51,6 @@
     document.querySelectorAll(`[data-meta="${id}"]`).forEach(p => {
       p.textContent = "";
       const parts = [`ไฟล์ zip ${fmtSize(size)}`, `อัปเดต ${fmtDate(date)}`];
-      if (m.build) parts.push(`ทดสอบกับ Steam Build ${m.build}`);
       parts.forEach((t, i) => {
         if (i) { const s = document.createElement("span"); s.className = "sep"; s.textContent = "·"; p.append(s); }
         const item = document.createElement("span");
@@ -128,7 +127,7 @@
           btn.type = "button";
           btn.className = "badge build-btn " + (match ? "ok" : "warn");
           btn.setAttribute("aria-expanded", "false");
-          btn.innerHTML = `<i class="dot" aria-hidden="true"></i><span>${match ? "ตรงกับ Steam ล่าสุด" : "เกมมีอัปเดตใหม่"}</span>${chevSvg}`;
+          btn.innerHTML = `<i class="dot" aria-hidden="true"></i><span>${match ? "รองรับตัวเกมล่าสุด" : "ตัวเกมมีอัปเดตใหม่"}</span>${chevSvg}`;
 
           const panel = document.createElement("div");
           panel.className = "build-panel" + (match ? "" : " warn");
