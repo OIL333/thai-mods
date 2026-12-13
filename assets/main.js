@@ -705,6 +705,16 @@
   toTop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>';
   toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }));
   document.body.append(toTop);
+  // 4. Floating Messenger contact button (glides smoothly above back-to-top when scrolling)
+  const msgFab = document.createElement("a");
+  msgFab.className = "msg-fab";
+  msgFab.href = "https://m.me/TripleT.Translate";
+  msgFab.target = "_blank";
+  msgFab.rel = "noopener";
+  msgFab.setAttribute("aria-label", "ทักแชตเพจ Messenger");
+  msgFab.title = "ทักแชตเพจ Messenger";
+  msgFab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.14.26.35.27.57l.05 1.78a.8.8 0 0 0 1.12.71l1.98-.87c.17-.08.36-.09.54-.04.92.25 1.9.38 2.9.38 5.64 0 10-4.13 10-9.7S17.64 2 12 2Zm6.01 7.45-2.94 4.66a1.5 1.5 0 0 1-2.17.4l-2.34-1.75a.6.6 0 0 0-.72 0l-3.16 2.4c-.42.32-.97-.18-.69-.63l2.94-4.66a1.5 1.5 0 0 1 2.17-.4l2.34 1.75a.6.6 0 0 0 .72 0l3.16-2.4c.42-.32.97.18.69.63Z"/></svg>';
+  document.body.append(msgFab);
   const syncTop = () => {
     const show = window.scrollY > 420;
     toTop.classList.toggle("show", show);

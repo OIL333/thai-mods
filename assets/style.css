@@ -913,3 +913,23 @@ picture.wp { display: contents; }
 
 .mode button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
 .mode button .ico { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ===== Floating Messenger contact button ===== */
+.msg-fab {
+  position: fixed; right: 20px; bottom: 20px; z-index: 20; width: 44px; height: 44px;
+  border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: linear-gradient(135deg, #0099ff, #a033ff 55%, #ff5280);
+  color: #fff; display: grid; place-items: center; text-decoration: none;
+  box-shadow: 0 8px 24px var(--sh-sm);
+  transition: transform .22s, box-shadow .2s, filter .2s;
+}
+.msg-fab:hover { filter: brightness(1.08); box-shadow: 0 10px 28px var(--sh-sm); }
+.msg-fab svg { width: 22px; height: 22px; fill: currentColor; }
+.to-top.show ~ .msg-fab { transform: translateY(-54px); }
+.to-top.show ~ .msg-fab:hover { transform: translateY(-56px); }
+@media (max-width: 480px) {
+  .msg-fab { width: 38px; height: 38px; right: 12px; bottom: 14px; }
+  .msg-fab svg { width: 19px; height: 19px; }
+  .to-top.show ~ .msg-fab { transform: translateY(-48px); }
+  .to-top.show ~ .msg-fab:hover { transform: translateY(-50px); }
+}
