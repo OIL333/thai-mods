@@ -398,6 +398,11 @@ footer p { margin: 0; }
 }
 @media (hover: hover) {
   .toggle:hover { border-color: var(--accent); color: var(--accent); transform: rotate(-20deg); }
+  #themeBtn:hover { border-color: #fbbf24; color: #fbbf24; background: color-mix(in srgb, #fbbf24 10%, var(--card)); }
+  :root[data-theme="light"] #themeBtn:hover { border-color: #6366f1; color: #6366f1; background: color-mix(in srgb, #6366f1 10%, var(--card)); }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) #themeBtn:hover { border-color: #6366f1; color: #6366f1; background: color-mix(in srgb, #6366f1 10%, var(--card)); }
+  }
   .toggle.menu-btn:hover { transform: none; }
 }
 .toggle svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
