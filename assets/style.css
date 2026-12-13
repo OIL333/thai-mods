@@ -807,3 +807,48 @@ footer p { margin: 0; }
 picture.wp { display: contents; }
 /* hero animations pause while the hero is scrolled out of view (main.js toggles .hero-off) */
 .hero.hero-off::before, .hero.hero-off .glyph, .hero.hero-off .hero-logo, .hero.hero-off .grad-text { animation-play-state: paused; }
+
+/* ===== Steam Build status badge + inline comparison panel ===== */
+.badge.build-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: transparent; font: inherit; font-size: .78rem; font-weight: 600;
+  cursor: pointer; transition: border-color .18s, background .18s, transform .15s;
+}
+.badge.build-btn .dot {
+  width: 7px; height: 7px; border-radius: 50%; flex: none;
+}
+.badge.build-btn .chev {
+  width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.4;
+  stroke-linecap: round; stroke-linejoin: round; transition: transform .2s;
+}
+.badge.build-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.badge.build-btn.ok {
+  color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+  background: color-mix(in srgb, var(--ok) 10%, transparent);
+}
+.badge.build-btn.ok .dot { background: var(--ok); }
+.badge.build-btn.ok:hover { background: color-mix(in srgb, var(--ok) 18%, transparent); border-color: var(--ok); }
+.badge.build-btn.warn {
+  color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, transparent);
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+}
+.badge.build-btn.warn .dot { background: var(--warn); }
+.badge.build-btn.warn:hover { background: color-mix(in srgb, var(--warn) 20%, transparent); border-color: var(--warn); }
+
+.build-panel {
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 12px;
+  padding: 12px 14px; display: grid; gap: 8px; font-size: .86rem;
+  animation: rise .18s ease both;
+}
+.build-panel[hidden] { display: none; }
+.build-panel.warn { border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+.build-cols { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+.build-col { display: flex; flex-direction: column; gap: 1px; }
+.build-col small { color: var(--muted); font-size: .76rem; }
+.build-col b { font-family: "Mitr", monospace; font-size: 1.05rem; font-weight: 600; letter-spacing: .3px; color: var(--text); }
+.build-col b.ok { color: var(--ok); }
+.build-col b.warn { color: var(--warn); }
+.build-note { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+.build-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.build-links a { color: var(--accent); font-weight: 600; font-size: .82rem; text-decoration: none; }
+.build-links a:hover { text-decoration: underline; text-underline-offset: 3px; }

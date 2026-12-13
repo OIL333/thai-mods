@@ -1,0 +1,36 @@
+name: Update Steam Build IDs
+
+on:
+  schedule:
+    - cron: "17 */12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-builds:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout site repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch latest Steam Build IDs
+        run: python .github/scripts/update_builds.py
+
+      - name: Commit and push if builds changed
+        run: |
+          if [ -n "$(git status --porcelain assets/builds.json)" ]; then
+            git config user.name "TripleT Translate"
+            git config user.email "137153758+OIL333@users.noreply.github.com"
+            git add assets/builds.json
+            git commit -m "Auto-update latest Steam Build IDs"
+            git push
+          else
+            echo "No Steam Build changes."
+          fi

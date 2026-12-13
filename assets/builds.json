@@ -1,0 +1,70 @@
+{
+  "checkedAt": "2026-12-13T17:40:01Z",
+  "games": {
+    "yohanuma": {
+      "appid": 2459750,
+      "build": "19806702",
+      "updated": 1759971901
+    },
+    "train45": {
+      "appid": 3711590,
+      "build": "25227748",
+      "updated": 1789394065
+    },
+    "nijichizu": {
+      "appid": 3213690,
+      "build": "20413883",
+      "updated": 1761296390
+    },
+    "aeruta": {
+      "appid": 2286780,
+      "build": "27221742",
+      "updated": 1796868627
+    },
+    "vlover": {
+      "appid": 3044740,
+      "build": "19562155",
+      "updated": 1754960249
+    },
+    "ijwtbs": {
+      "appid": 1703610,
+      "build": "17563646",
+      "updated": 1740899230
+    },
+    "va11halla": {
+      "appid": 447530,
+      "build": "2446240",
+      "updated": 1516237667
+    },
+    "kindredspirits": {
+      "appid": 402620,
+      "build": "21915600",
+      "updated": 1772081648
+    },
+    "summerpocketsrb": {
+      "appid": 3418570,
+      "build": "26451098",
+      "updated": 1793968358
+    },
+    "lilgatorgame": {
+      "appid": 1586800,
+      "build": "22215268",
+      "updated": 1772725819
+    },
+    "undusted": {
+      "appid": 2891020,
+      "build": "24326713",
+      "updated": 1790124627
+    },
+    "helltaker": {
+      "appid": 1289310,
+      "build": "6791993",
+      "updated": 1622542274
+    },
+    "quickie": {
+      "appid": 1517850,
+      "build": "20063597",
+      "updated": 1758526889
+    }
+  }
+}

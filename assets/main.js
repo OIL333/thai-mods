@@ -98,6 +98,52 @@
       }).catch(() => {});
   }
 
+  // Live Steam Build comparison badge + inline detail panel (from assets/builds.json updated by GitHub Actions)
+  if (document.querySelector("article.mod[id]") && window.fetch) {
+    fetch("assets/builds.json?t=" + Math.floor(Date.now() / 300000))
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (!data || !data.games) return;
+        const chevSvg = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+        for (const [id, m] of Object.entries(SITE.mods)) {
+          const card = document.getElementById(id);
+          const badges = card && card.querySelector(".badges");
+          const info = data.games[id];
+          if (!badges || !m.build || !info || !info.build) continue;
+          const match = String(m.build) === String(info.build);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "badge build-btn " + (match ? "ok" : "warn");
+          btn.setAttribute("aria-expanded", "false");
+          btn.innerHTML = `<i class="dot" aria-hidden="true"></i><span>${match ? "ตรงกับ Steam ล่าสุด" : "เกมมีอัปเดตใหม่"}</span>${chevSvg}`;
+
+          const panel = document.createElement("div");
+          panel.className = "build-panel" + (match ? "" : " warn");
+          panel.hidden = true;
+          const appid = info.appid || (m.store && (m.store.match(/\/app\/(\d+)/) || [])[1]);
+          const steamdbUrl = appid ? `https://steamdb.info/app/${appid}/patchnotes/` : "";
+          panel.innerHTML =
+            `<div class="build-cols">` +
+              `<div class="build-col"><small>ม็อดทดสอบกับ Steam Build</small><b>${m.build}</b></div>` +
+              `<div class="build-col"><small>ล่าสุดบน Steam</small><b class="${match ? "ok" : "warn"}">${info.build}</b></div>` +
+            `</div>` +
+            `<p class="build-note">${match ? "ตรงกับตัวเกมเวอร์ชันล่าสุดบน Steam พร้อมใช้งาน" : "เกมมีอัปเดตใหม่ ม็อดอาจยังใช้งานได้ปกติ หากพบปัญหาสามารถแจ้งได้เลย"}</p>` +
+            `<div class="build-links">` +
+              (steamdbUrl ? `<a href="${steamdbUrl}" target="_blank" rel="noopener">ดูแพตช์บน SteamDB ↗</a>` : "") +
+              (!match ? `<a href="report.html?game=${encodeURIComponent(id)}">แจ้งปัญหา →</a>` : "") +
+            `</div>`;
+
+          btn.addEventListener("click", () => {
+            const next = panel.hidden;
+            panel.hidden = !next;
+            btn.setAttribute("aria-expanded", String(next));
+          });
+          badges.append(btn);
+          badges.after(panel);
+        }
+      }).catch(() => {});
+  }
+
   // QR + bank cards (SITE.donate): unified 4-row layout (colored header, square visual, account name, action button)
   document.querySelectorAll("[data-account]").forEach(e => e.textContent = SITE.donate.accountName || "");
   const qrGrid = document.getElementById("qrGrid");
