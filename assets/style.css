@@ -307,7 +307,7 @@ section .lead { color: var(--muted); margin: 0 0 28px; }
 .cover-pick .get { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; padding: 4px 12px 12px; color: var(--accent); font-size: .84rem; font-weight: 600; }
 .cover-pick .get .size { color: var(--muted); font-weight: 500; white-space: nowrap; }
 .cover-pick .get .ico { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-code { background: var(--bg2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: .9em; word-break: break-all; }
+code { background: var(--bg2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: .9em; overflow-wrap: break-word; word-break: normal; }
 .steps code { background: var(--card); }
 
 /* ===== green tea ===== */

@@ -72,7 +72,7 @@
   let onLiveDates = null;
   const coverLinks = document.querySelectorAll('a[href*="/releases/download/steam-covers-v1.0/"]');
   if ((document.querySelector("[data-meta]") || coverLinks.length) && window.fetch) {
-    fetch(SITE.repo.replace("https://github.com/", "https://api.github.com/repos/") + "/releases?per_page=30")
+    fetch(SITE.repo.replace("https://github.com/", "https://api.github.com/repos/") + "/releases?per_page=100")
       .then(r => r.ok ? r.json() : [])
       .then(rels => {
         for (const [id, m] of Object.entries(SITE.mods)) {
@@ -523,8 +523,9 @@
     // Empty search state
     const emptyBox = document.createElement("div");
     emptyBox.className = "search-empty";
+    emptyBox.setAttribute("role", "status");
     emptyBox.hidden = true;
-    modsGrid.after(emptyBox);
+    tools.after(emptyBox);
 
     const norm = s => (s || "").toLowerCase().replace(/\s+/g, " ").trim();
     const index = modCards.map(card => {
