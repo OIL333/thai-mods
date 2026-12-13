@@ -47,21 +47,15 @@
   const lines = Math.floor(mods.reduce((n, m) => n + (m.lines || 0), 0) / 1000) * 1000;
   document.querySelectorAll('[data-stat="lines"]').forEach(b => { b.dataset.count = lines; b.textContent = lines.toLocaleString("en-US") + "+"; });
 
-  // under each download button: file size · update date · tested game version · what changed
-  const fmtSize = b => (b >= 10e6 ? Math.round(b / 1e6) : (b / 1e6).toFixed(1)) + " MB";
+  // under each download button: update date · Steam cover/logo link · what changed
   const fmtDate = d => new Date(d).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" });
-  function meta(id, size, date) {
+  function meta(id, date) {
     const m = SITE.mods[id];
     document.querySelectorAll(`[data-meta="${id}"]`).forEach(p => {
       p.textContent = "";
-      const parts = [`ไฟล์ zip ${fmtSize(size)}`, `อัปเดต ${fmtDate(date)}`];
-      parts.forEach((t, i) => {
-        if (i) { const s = document.createElement("span"); s.className = "sep"; s.textContent = "·"; p.append(s); }
-        const item = document.createElement("span");
-        item.className = "meta-item";
-        item.textContent = t;
-        p.append(item);
-      });
+      const item = document.createElement("span");
+      item.className = "meta-item";
+      item.textContent = `อัปเดต ${fmtDate(date)}`;
       const s1 = document.createElement("span"); s1.className = "sep"; s1.textContent = "·";
       const covA = document.createElement("a");
       covA.href = m.adult ? "covers.html#steam-covers-18" : "covers.html#steam-covers";
@@ -70,38 +64,27 @@
       const a = document.createElement("a");
       a.href = `${SITE.repo}/releases/tag/${m.tag}`; a.target = "_blank"; a.rel = "noopener";
       a.textContent = "ดูว่าแก้อะไรบ้าง ↗";
-      p.append(s1, covA, s, a);
+      p.append(item, s1, covA, s, a);
     });
   }
-  for (const [id, m] of Object.entries(SITE.mods)) if (m.size) meta(id, m.size, m.date);
-  // the live size/date of each release + Steam cover zips (static values stay if GitHub can't be reached)
+  for (const [id, m] of Object.entries(SITE.mods)) if (m.date) meta(id, m.date);
+  // live update date of each release (static values stay if GitHub can't be reached)
   const liveUpdated = {};
   for (const [id, m] of Object.entries(SITE.mods)) liveUpdated[id] = m.date ? Date.parse(m.date) || 0 : 0;
   let onLiveDates = null;
-  const coverLinks = document.querySelectorAll('a[href*="/releases/download/steam-covers-v1.0/"]');
-  if ((document.querySelector("[data-meta]") || coverLinks.length) && window.fetch) {
+  if (document.querySelector("[data-meta]") && window.fetch) {
     fetch(SITE.repo.replace("https://github.com/", "https://api.github.com/repos/") + "/releases?per_page=100")
       .then(r => r.ok ? r.json() : [])
       .then(rels => {
         for (const [id, m] of Object.entries(SITE.mods)) {
           const rel = rels.find(r => r.tag_name === m.tag);
-          const asset = rel && rel.assets.find(a => a.name === m.file);
-          if (asset) {
-            meta(id, asset.size, rel.published_at);
+          if (rel && rel.published_at) {
+            meta(id, rel.published_at);
             const ts = Date.parse(rel.published_at);
             if (ts) liveUpdated[id] = ts;
           }
         }
         if (onLiveDates) onLiveDates();
-        const cov = rels.find(r => r.tag_name === "steam-covers-v1.0");
-        if (cov && cov.assets) {
-          const byName = Object.fromEntries(cov.assets.map(a => [a.name, a.size]));
-          coverLinks.forEach(a => {
-            const size = byName[a.href.split("/").pop()];
-            const slot = size && a.querySelector(".size, [data-cover-size]");
-            if (slot) slot.textContent = (size / 1e6).toFixed(1) + " MB";
-          });
-        }
       }).catch(() => {});
   }
 
