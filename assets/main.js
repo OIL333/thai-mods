@@ -882,7 +882,8 @@
       row.classList.remove("fade-l", "fade-r");
       if (sideways(row)) {
         const scrollable = row.scrollWidth > row.clientWidth + 4;
-        hint.hidden = !scrollable || swiped;
+        hint.hidden = !scrollable;
+        hint.classList.toggle("gone", swiped);
         if (scrollable) edges();
         return;
       }
@@ -899,7 +900,7 @@
     more.addEventListener("click", () => { open = !open; layout(); });
     row.addEventListener("scroll", () => {
       edges();
-      if (!swiped && row.scrollLeft > 20) { swiped = true; hint.hidden = true; }
+      if (!swiped && row.scrollLeft > 20) { swiped = true; hint.classList.add("gone"); }
     }, { passive: true });
     layout();
     let t;
