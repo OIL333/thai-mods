@@ -473,12 +473,13 @@
     clr.className = "search-clear";
     clr.setAttribute("aria-label", "ล้างคำค้นหา");
     clr.textContent = "×";
-    clr.hidden = true;
+    clr.tabIndex = -1;
     sBox.append(input, clr);
 
     const countEl = document.createElement("span");
     countEl.className = "search-count";
     countEl.setAttribute("aria-live", "polite");
+    countEl.setAttribute("aria-hidden", "true");
 
     const sortBox = document.createElement("div");
     sortBox.className = "sort-toggle";
@@ -602,7 +603,8 @@
 
     function filter(raw) {
       const q = norm(raw);
-      clr.hidden = !q;
+      clr.classList.toggle("show", Boolean(q));
+      clr.tabIndex = q ? 0 : -1;
       const useAnim = !calm && !!Element.prototype.animate;
       const before = new Map();
       const wasHidden = new Map();
@@ -644,7 +646,14 @@
           }
         }
       }
-      countEl.textContent = q ? `แสดง ${shown} จาก ${index.length} เกม` : "";
+      if (q) {
+        countEl.textContent = `แสดง ${shown} จาก ${index.length} เกม`;
+        countEl.classList.add("show");
+        countEl.removeAttribute("aria-hidden");
+      } else {
+        countEl.classList.remove("show");
+        countEl.setAttribute("aria-hidden", "true");
+      }
       if (q && shown === 0) {
         const cross = otherMods.filter(o => o.hay.includes(q));
         emptyBox.innerHTML = "";
