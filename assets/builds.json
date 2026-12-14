@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-13T17:50:12Z",
+  "checkedAt": "2026-12-14T07:05:00Z",
   "games": {
     "yohanuma": {
       "appid": 2459750,
@@ -109,6 +109,14 @@
       "updated": 1758526889,
       "price": {
         "final": "฿400"
+      }
+    },
+    "tevi": {
+      "appid": 2230650,
+      "build": "26941669",
+      "updated": 1797213906,
+      "price": {
+        "final": "฿590"
       }
     }
   }
