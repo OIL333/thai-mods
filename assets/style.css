@@ -652,9 +652,7 @@ footer p { margin: 0; }
 .queue-card.compact {
   margin: 0 0 28px; padding: 12px 18px;
   display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px;
-  border-left: 3px solid var(--accent);
   border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
-  border-left-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 5%, var(--card));
 }
 .queue-card.compact .q-label {
