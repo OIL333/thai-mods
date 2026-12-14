@@ -122,12 +122,20 @@ window.SITE = {
       store: "https://store.steampowered.com/app/1517850/",
       notice: "",
     },
+    tevi: {
+      version: "1.0.0", tag: "tevi-v1.0.0", file: "TEVI-ThaiMod-v1.0.0.zip",
+      name: "TEVI (+ DLC: Fauna Arcana)",
+      short: "TEVI", adult: false,
+      aliases: ["เทวี", "ทีวี", "ฟอนาอาร์คานา", "tevi", "fauna arcana", "dlc", "metroidvania"],
+      added: "2026-12-14", lines: 7766, gameVer: "2.00 + DLC 1.00c", build: "26941669", size: 1177564, date: "2026-12-14",
+      store: "https://store.steampowered.com/app/2230650/",
+      notice: "",
+    },
   },
   // คิวแปล: เกมที่วางแผน/กำลังแปล (แสดงเป็นการ์ด "คิวแปล" ใต้รายการเกม · adult: true = แสดงในหน้า 18+ · ว่าง [] = ซ่อนการ์ด)
   // status: "planned" = วางแผนไว้, "translating" = กำลังแปล, "testing" = กำลังทดสอบ · ไม่ใส่วันเสร็จ
   // store = หน้า Steam (กดที่ชื่อเกมแล้วเปิดแท็บใหม่ · เกม 18+ ในหน้าแรกจะพาไปหน้า 18+ แทน)
   queue: [
-    { name: "TEVI (+ DLC: Fauna Arcana)", adult: false, status: "translating", store: "https://store.steampowered.com/app/2230650/" },
   ],
   donate: {
     accountName: "กษิดิ์เดช ปทุมมาศ",

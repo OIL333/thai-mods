@@ -20,10 +20,11 @@
 | Undusted: Letters from the Past | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/undusted-v1.0.1) |
 | Helltaker | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/helltaker-v1.0.1) |
 | Quickie: A Love Hotel Story (18+) | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/quickie-v1.0.0) |
+| TEVI (+ DLC: Fauna Arcana) | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/tevi-v1.0.0) |
 
 วิธีติดตั้งอยู่ในหน้าเว็บและในไฟล์ README ที่อยู่ใน zip ของแต่ละเกม
 
-แจกปกเกมภาษาไทยสำหรับคลัง Steam (ปกแนวตั้ง + โลโก้ไทย 13 เกม): [Releases](https://github.com/OIL333/thai-mods/releases/tag/steam-covers-v1.0)
+แจกปกเกมภาษาไทยสำหรับคลัง Steam (ปกแนวตั้ง + โลโก้ไทย 14 เกม): [Releases](https://github.com/OIL333/thai-mods/releases/tag/steam-covers-v1.0)
 
 ## แจ้งปัญหา
 ใช้ [หน้าแจ้งปัญหา / เสนอแนะ](https://oil333.github.io/thai-mods/report.html) หรือเปิด [Issue](https://github.com/OIL333/thai-mods/issues/new/choose)
