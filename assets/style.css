@@ -671,6 +671,9 @@ footer p { margin: 0; }
 .queue-card.compact .q-list {
   display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0;
 }
+.queue-card.compact .q-empty {
+  color: var(--muted); font-size: .88rem;
+}
 .queue-card.compact .q-chip {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 5px 12px; border-radius: 999px;

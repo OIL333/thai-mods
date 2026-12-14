@@ -228,20 +228,25 @@
   document.addEventListener("pointerenter", e => maybePrefetch(e.target), true);
   document.addEventListener("touchstart", e => maybePrefetch(e.target), { passive: true, capture: true });
 
-  // ===== translation queue card (SITE.queue): games planned / in progress; hidden when empty =====
+  // ===== translation queue card (SITE.queue): games planned / in progress, or empty-state bar =====
   document.querySelectorAll("[data-queue]").forEach(box => {
     const onAdult = (location.pathname.split("/").pop() || "").toLowerCase() === "adult.html";
     // shown on the home page only (adult.html has no queue bar since 2026-12-11): every game, 18+ ones show an outlined tag
     const items = (SITE.queue || []).filter(q => !onAdult || q.adult).sort((x, y) => !!x.adult - !!y.adult); // all-ages first
-    if (!items.length) return;
     const LABEL = { planned: "วางแผนไว้", translating: "กำลังแปล", testing: "กำลังทดสอบ" };
     if (box.classList.contains("compact")) {
-      // Sleek single-row queue bar: label · compact game chip(s) · suggest CTA
+      // Sleek single-row queue bar: label · compact game chip(s) (or empty note) · suggest CTA
       const label = document.createElement("span");
       label.className = "q-label";
       label.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><b>คิวแปลถัดไป</b>';
       const list = document.createElement("div");
       list.className = "q-list";
+      if (!items.length) {
+        const empty = document.createElement("span");
+        empty.className = "q-empty";
+        empty.textContent = "ยังไม่มีเกมในคิวตอนนี้";
+        list.append(empty);
+      }
       for (const q of items) {
         const it = document.createElement(q.store ? "a" : "span");
         it.className = "q-chip";
@@ -263,6 +268,7 @@
       box.hidden = false;
       return;
     }
+    if (!items.length) return;
     const head = document.createElement("div"); head.className = "q-head";
     head.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span><b>คิวแปล</b><small>เกมที่วางแผนจะแปล · อาจเปลี่ยนแปลงได้ ยังไม่มีกำหนดเสร็จ</small></span>';
     const ul = document.createElement("ul");
