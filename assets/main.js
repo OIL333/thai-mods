@@ -152,6 +152,7 @@
   let clModal = null, clLastFocus = null;
   function closeChangelog() {
     if (!clModal || !clModal.classList.contains("open")) return;
+    clModal.close();
     clModal.classList.remove("open");
     clModal.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
@@ -162,7 +163,7 @@
     const rels = liveReleases[id];
     if (!m || !rels || !rels.length) return false;
     if (!clModal) {
-      clModal = document.createElement("div");
+      clModal = document.createElement("dialog");
       clModal.className = "cl-modal";
       clModal.setAttribute("role", "dialog");
       clModal.setAttribute("aria-modal", "true");
@@ -184,8 +185,9 @@
       clModal.addEventListener("click", e => {
         if (e.target.closest("[data-cl-close]")) closeChangelog();
       });
-      document.addEventListener("keydown", e => {
-        if (e.key === "Escape" && clModal && clModal.classList.contains("open")) closeChangelog();
+      clModal.addEventListener("cancel", e => {
+        e.preventDefault();
+        closeChangelog();
       });
       document.body.append(clModal);
     }
@@ -237,6 +239,7 @@
     clModal.classList.add("open");
     clModal.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
+    clModal.showModal();
     clModal.querySelector(".cl-close").focus();
     return true;
   }
@@ -561,10 +564,12 @@
       { label: "คำถามที่พบบ่อย", href: isHome ? "#faq" : `${base}index.html#faq`, cur: false },
       { label: "แจ้งปัญหา / เสนอแนะ", href: `${base}report.html`, cur: curFile === "report.html" },
       { label: "🍵 เลี้ยงชาเขียว", href: `${base}donate.html`, cur: curFile === "donate.html" },
+      { label: "ทักแชตเพจ Messenger", href: "https://m.me/TripleT.Translate", external: true },
     ];
     for (const item of links) {
       const a = document.createElement("a");
       a.href = item.href;
+      if (item.external) { a.target = "_blank"; a.rel = "noopener"; }
       a.textContent = item.label;
       if (item.cur) a.setAttribute("aria-current", "page");
       a.addEventListener("click", () => setMenu(false));
@@ -585,6 +590,7 @@
       header.classList.toggle("menu-open", open);
     }
     drawer.inert = true;
+    matchMedia("(max-width: 700px)").addEventListener("change", () => setMenu(false));
     menuBtn.addEventListener("click", () => setMenu(!menuOpen));
     document.addEventListener("click", e => { if (menuOpen && !header.contains(e.target)) setMenu(false); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && menuOpen) { setMenu(false); menuBtn.focus(); } });
@@ -1018,7 +1024,7 @@
       }
     });
     document.addEventListener("keydown", e => {
-      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (clModal?.open || e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       e.preventDefault();
@@ -1358,7 +1364,6 @@
   const animateSwap = () => {
     if (calm || !Element.prototype.animate) return;
     anims.forEach(a => a.cancel());
-    [imgAfter, imgBefore].forEach(im => im.getAnimations().forEach(a => a.cancel())); // drop the held fade-out
     anims = [
       ...[imgAfter, imgBefore].map(im => im.animate(
         [{ opacity: 0, transform: "translateY(10px) scale(.975)" }, { opacity: 1, transform: "translateY(0) scale(1)" }],
@@ -1373,19 +1378,21 @@
   function selectItem(it) {
     const mySeq = ++seq;
     for (const b of btns) b.setAttribute("aria-pressed", String(b.dataset.id === it.id));
-    dlBtn.href = it.href;
     const thUrl = pickUrl(it.thSrc, it.thWebp);
     const enUrl = pickUrl(it.enSrc, it.enWebp);
     const alreadyReady = imgAfter.getAttribute("data-loaded") === thUrl && imgBefore.getAttribute("data-loaded") === enUrl;
-    if (alreadyReady) { titleEl.textContent = it.name; return; }
+    if (alreadyReady) {
+      stage.classList.remove("loading");
+      dlBtn.href = it.href;
+      titleEl.textContent = it.name;
+      return;
+    }
     stage.classList.add("loading");
-    const fadeOut = initialized && !calm && Element.prototype.animate
-      ? Promise.all([imgAfter, imgBefore].map(im => im.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: "ease-out", fill: "forwards" }).finished.catch(() => {})))
-      : Promise.resolve();
-    Promise.all([preload(thUrl), preload(enUrl), fadeOut]).then(() => {
+    Promise.all([preload(thUrl), preload(enUrl)]).then(() => {
       if (mySeq !== seq) return; // user already clicked another game — discard stale load
       const doAnim = initialized;
       initialized = true;
+      dlBtn.href = it.href;
       titleEl.textContent = it.name;
       imgAfter.src = thUrl;
       imgAfter.setAttribute("data-loaded", thUrl);

@@ -103,7 +103,7 @@
       else if (e.key === "Enter" && open && document.activeElement === trigger) { e.preventDefault(); setOpen(false); }
       else if (e.key === "Escape" && open) { e.preventDefault(); setOpen(false); trigger.focus(); }
     });
-    document.addEventListener("click", e => { if (open && !wrap.contains(e.target)) setOpen(false); });
+    document.addEventListener("click", e => { if (open && !wrap.contains(e.target) && !lbl?.contains(e.target)) setOpen(false); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && open) { setOpen(false); trigger.focus(); } });
     // Label click focuses custom trigger
     const lbl = form.querySelector('label[for="game"]');

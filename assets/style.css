@@ -9,14 +9,14 @@
   :root:not([data-theme="dark"]) {
     color-scheme: light;
     --bg: #f5f7fc; --bg2: #e9eef9; --card: #ffffff; --line: #d6ddef;
-    --text: #141a2e; --muted: #56607d; --accent: #076fa8; --accent2: #d0186a; --tea: #2f7428; --ok: #11785a; --warn: #8a5d00;
+    --text: #141a2e; --muted: #56607d; --accent: #076fa8; --accent2: #d0186a; --tea: #2f7428; --ok: #085d45; --warn: #8a5d00;
     --sh-sm: rgba(20,30,60,.09); --sh-lg: rgba(20,30,60,.13);
   }
 }
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #f5f7fc; --bg2: #e9eef9; --card: #ffffff; --line: #d6ddef;
-  --text: #141a2e; --muted: #56607d; --accent: #076fa8; --accent2: #d0186a; --tea: #2f7428; --ok: #11785a; --warn: #8a5d00;
+  --text: #141a2e; --muted: #56607d; --accent: #076fa8; --accent2: #d0186a; --tea: #2f7428; --ok: #085d45; --warn: #8a5d00;
   --sh-sm: rgba(20,30,60,.09); --sh-lg: rgba(20,30,60,.13);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -67,11 +67,11 @@ nav a[aria-current="page"] { color: var(--text); font-weight: 600; }
 .menu-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
 .toggle.menu-btn:hover { transform: none; }
 .mobile-menu { display: none; }
-@media (max-width: 640px) {
+@media (max-width: 700px) {
   header.top .wrap > nav a { display: none; }
   .brand { font-size: 1.1rem; gap: 7px; }
   .brand img { width: 28px; height: 28px; }
-  .toggle { margin-left: 8px; }
+  header.top .toggle { margin-left: 6px; }
   .toggle.menu-btn { display: grid; }
   .mobile-menu {
     position: absolute; left: 0; right: 0; top: 100%; z-index: 20;
@@ -85,7 +85,7 @@ nav a[aria-current="page"] { color: var(--text); font-weight: 600; }
     grid-template-rows: 1fr; opacity: 1; pointer-events: auto;
     border-top-width: 1px; box-shadow: 0 14px 32px var(--sh-lg);
   }
-  .mobile-menu-inner { overflow: hidden; }
+  .mobile-menu-inner { overflow: auto; max-height: calc(100dvh - 61px); }
   .mobile-menu nav {
     display: grid; gap: 4px; padding: 10px 16px 14px;
   }
@@ -113,9 +113,20 @@ nav a[aria-current="page"] { color: var(--text); font-weight: 600; }
               radial-gradient(closest-side, color-mix(in srgb, var(--accent2) 25%, transparent), transparent);
   background-position: 30% 50%, 70% 40%; background-repeat: no-repeat; background-size: 60% 100%, 50% 90%;
 }
+@media (max-width: 350px) {
+  header.top .wrap { gap: 4px; padding: 0 10px; }
+  .brand { font-size: 1rem; gap: 5px; }
+}
 .hero-logo { width: 84px; height: 84px; display: block; margin: 0 auto 14px; filter: drop-shadow(0 10px 24px color-mix(in srgb, var(--accent2) 35%, transparent)); }
 .hero h1 { font-size: clamp(2rem, 5.4vw, 3.3rem); margin: 0 0 14px; }
 .hero p { color: var(--muted); max-width: 640px; margin: 0 auto 28px; font-size: 1.08rem; }
+@media (max-width: 560px) {
+  .hero { padding: 24px 0 12px; }
+  .hero .hero-logo { width: 62px; height: 62px; margin-bottom: 8px; }
+  .hero h1 { margin-bottom: 8px; }
+  .hero p { margin-bottom: 16px; }
+  .hero .stats { margin-top: 18px; }
+}
 .grad-text {
   background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent)); background-size: 200% auto;
   -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -222,7 +233,7 @@ section .lead { color: var(--muted); margin: 0 0 28px; }
 .badge { font-size: .78rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
 .badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
 .badge.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, transparent); }
-.badge.adult { color: #fff; background: var(--accent2); border: 0; }
+.badge.adult { color: #fff; background: #bc115c; border: 0; }
 .badge.ai { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
 .mod ul { margin: 0; padding-left: 20px; color: var(--muted); font-size: .95rem; }
 .mod .actions { margin-top: auto; display: flex; gap: 10px; flex-wrap: wrap; padding-top: 6px; }
@@ -713,6 +724,10 @@ footer p { margin: 0; }
 @media (max-width: 560px) {
   .queue-card.compact { padding: 12px 14px; }
   .queue-card.compact .q-long { display: none; }
+  .queue-card.compact:has(.q-empty) {
+    display: grid; grid-template-columns: 1fr auto; gap: 2px 6px; margin-bottom: 18px;
+  }
+  .queue-card.compact:has(.q-empty) .q-more { grid-column: 2; grid-row: 1 / 3; }
 }
 .covers-link .thumbs { display: flex; flex: none; }
 .covers-link .thumbs img { width: 30px; height: 45px; object-fit: cover; border-radius: 5px; border: 2px solid var(--card); box-shadow: 0 2px 6px var(--sh-sm); }
@@ -964,10 +979,10 @@ picture.wp { display: contents; }
   font-size: .84rem;
 }
 .st-sale b {
-  background: var(--ok); color: #07140d; padding: 1px 6px; border-radius: 5px;
+  background: var(--ok); color: var(--bg); padding: 1px 6px; border-radius: 5px;
   font-size: .78rem; font-weight: 800; letter-spacing: .2px;
 }
-.st-sale s { color: var(--muted); font-weight: 500; font-size: .78rem; text-decoration-thickness: 1.5px; }
+.st-sale s { color: color-mix(in srgb, var(--muted) 80%, var(--text)); font-weight: 500; font-size: .78rem; text-decoration-thickness: 1.5px; }
 .st-sale strong { color: var(--ok); font-weight: 700; }
 
 .mode button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
@@ -986,11 +1001,8 @@ picture.wp { display: contents; }
 .msg-fab svg { width: 22px; height: 22px; fill: currentColor; }
 .to-top.show ~ .msg-fab { transform: translateY(-54px); }
 .to-top.show ~ .msg-fab:hover { transform: translateY(-56px); }
-@media (max-width: 480px) {
-  .msg-fab { width: 38px; height: 38px; right: 12px; bottom: 14px; }
-  .msg-fab svg { width: 19px; height: 19px; }
-  .to-top.show ~ .msg-fab { transform: translateY(-48px); }
-  .to-top.show ~ .msg-fab:hover { transform: translateY(-50px); }
+@media (max-width: 700px) {
+  .msg-fab { display: none; }
 }
 
 /* ===== Genre filter chips ===== */
@@ -1045,12 +1057,16 @@ picture.wp { display: contents; }
 .dl-meta .meta-dl { color: var(--text); font-weight: 500; }
 
 /* ===== In-page Changelog Modal (real GitHub Release notes) ===== */
+.cl-modal::backdrop { background: transparent; }
 .cl-modal {
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; border: 0; background: transparent; color: inherit;
   position: fixed; inset: 0; z-index: 60;
   display: grid; place-items: center; padding: 18px;
   opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity .15s ease, visibility 0s linear .15s;
 }
+.cl-modal:not([open]) { display: none; }
 .cl-modal.open {
   opacity: 1; visibility: visible; pointer-events: auto;
   transition: opacity .15s ease, visibility 0s linear 0s;
