@@ -831,6 +831,15 @@
       chip: strip.querySelector(`a[href="#${card.id}"]`),
       key: ((SITE.mods[card.id] && SITE.mods[card.id].name) || card.id).toLowerCase(),
     }));
+    // Keep each new result in its own slot, even when it moved several rows.
+    function animateResult(el, dx, dy) {
+      const x = Math.sign(dx) * Math.min(8, Math.abs(dx));
+      const y = Math.sign(dy) * Math.min(10, Math.abs(dy));
+      el.animate(
+        [{ transform: `translate(${x}px, ${y}px)`, opacity: 0.65 }, { transform: "none", opacity: 1 }],
+        { duration: 300, easing: "ease-in-out" }
+      );
+    }
     function flipAnimate(els, mutate) {
       if (calm || !Element.prototype.animate) { mutate(); return; }
       const before = new Map();
@@ -843,12 +852,7 @@
         const a = el.getBoundingClientRect();
         const dx = b.left - a.left, dy = b.top - a.top;
         if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
-        // Clamp huge vertical jumps offscreen so animation stays crisp
-        const cdy = Math.max(-420, Math.min(420, dy));
-        el.animate(
-          [{ transform: `translate(${dx}px, ${cdy}px)`, opacity: 0.72 }, { transform: "none", opacity: 1 }],
-          { duration: 300, easing: "cubic-bezier(.22,1,.36,1)" }
-        );
+        animateResult(el, dx, dy);
       }
     }
     function applySort(mode, force) {
@@ -948,20 +952,11 @@
           const card = item.card;
           if (card.classList.contains("mod-hidden")) continue;
           if (wasHidden.get(card)) {
-            card.animate(
-              [{ opacity: 0, transform: "translateY(10px) scale(.985)" }, { opacity: 1, transform: "none" }],
-              { duration: 240, easing: "cubic-bezier(.22,1,.36,1)" }
-            );
+            animateResult(card, 0, 10);
           } else if (before.has(card)) {
             const b = before.get(card), a = card.getBoundingClientRect();
             const dy = b.top - a.top;
-            if (Math.abs(dy) >= 2) {
-              const cdy = Math.max(-360, Math.min(360, dy));
-              card.animate(
-                [{ transform: `translateY(${cdy}px)` }, { transform: "none" }],
-                { duration: 260, easing: "cubic-bezier(.22,1,.36,1)" }
-              );
-            }
+            if (Math.abs(dy) >= 2) animateResult(card, 0, dy);
           }
         }
       }
