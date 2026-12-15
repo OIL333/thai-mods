@@ -1241,3 +1241,135 @@
     addEventListener("resize", () => { clearTimeout(t); t = setTimeout(layout, 120); });
   }
 })();
+
+/* Before / After cover comparison slider on covers.html (uses real local EN/TH cover pairs) */
+(function () {
+  const card = document.querySelector("[data-cover-compare]");
+  if (!card) return;
+  const stage = card.querySelector(".ba-stage");
+  const range = card.querySelector(".ba-range");
+  const imgAfter = card.querySelector(".ba-after");
+  const imgBefore = card.querySelector(".ba-before");
+  const titleEl = card.querySelector(".ba-title");
+  const dlBtn = card.querySelector(".ba-dl");
+  const picksEl = card.querySelector(".ba-picks");
+  const items = [...document.querySelectorAll("#steam-covers .cover-pick")].map(a => {
+    const img = a.querySelector("img");
+    const srcEl = a.querySelector("picture source[type='image/webp']");
+    const src = (img && img.getAttribute("src")) || "";
+    const m = src.match(/steamcover-([a-z0-9]+)\.(?:jpg|webp)/i);
+    if (!m) return null;
+    const id = m[1];
+    const name = (a.querySelector(".name") && a.querySelector(".name").textContent.trim()) || id;
+    return {
+      id, name,
+      href: a.getAttribute("href") || "#",
+      thSrc: src,
+      thWebp: (srcEl && srcEl.getAttribute("srcset")) || `assets/steamcover-${id}.webp`,
+      enSrc: `assets/steamcover-${id}-en.jpg`,
+      enWebp: `assets/steamcover-${id}-en.webp`,
+    };
+  }).filter(Boolean);
+  if (!items.length || !stage || !range) return;
+
+  const setImg = (imgEl, jpg, webp, alt) => {
+    const pic = imgEl.closest("picture");
+    const srcEl = pic && pic.querySelector("source[type='image/webp']");
+    if (srcEl) srcEl.srcset = webp;
+    imgEl.src = jpg;
+    imgEl.alt = alt;
+  };
+
+  const setPos = v => {
+    const clamped = Math.max(0, Math.min(100, Number(v) || 0));
+    stage.style.setProperty("--pos", clamped + "%");
+    range.value = String(clamped);
+  };
+  range.addEventListener("input", () => setPos(range.value));
+
+  const btns = [];
+  function selectItem(it) {
+    setImg(imgAfter, it.thSrc, it.thWebp, `ปก ${it.name} ภาษาไทย`);
+    setImg(imgBefore, it.enSrc, it.enWebp, `ปก ${it.name} ต้นฉบับภาษาอังกฤษ`);
+    titleEl.textContent = it.name;
+    dlBtn.href = it.href;
+    for (const b of btns) b.setAttribute("aria-pressed", String(b.dataset.id === it.id));
+  }
+  for (const it of items) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ba-pick";
+    b.dataset.id = it.id;
+    b.textContent = it.name;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => selectItem(it));
+    btns.push(b);
+    picksEl.append(b);
+  }
+  selectItem(items[0]);
+  setPos(50);
+})();
+
+/* Real GitHub Issues vote board on report.html (label: request) */
+(function () {
+  const listEl = document.getElementById("requestList");
+  if (!listEl || !window.SITE || !SITE.repo || !window.fetch) return;
+  const apiUrl = SITE.repo.replace("https://github.com/", "https://api.github.com/repos/") + "/issues?labels=request&state=open&per_page=30";
+  const webUrl = `${SITE.repo}/issues?q=is%3Aissue+is%3Aopen+label%3Arequest`;
+  fetch(apiUrl, { headers: { Accept: "application/vnd.github+json" } })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(items => {
+      const issues = (Array.isArray(items) ? items : [])
+        .filter(it => !it.pull_request)
+        .sort((a, b) => (((b.reactions && b.reactions["+1"]) || 0) - ((a.reactions && a.reactions["+1"]) || 0)) || (a.number - b.number));
+      listEl.textContent = "";
+      if (!issues.length) {
+        const p = document.createElement("p");
+        p.className = "req-state";
+        p.textContent = "ยังไม่มีเกมในบอร์ดโหวตตอนนี้ — เสนอชื่อเกมที่อยากให้แปลผ่านฟอร์มด้านบน หรือกดปุ่ม “เปิดโหวตบน GitHub” ได้เลย";
+        listEl.append(p);
+        return;
+      }
+      const ol = document.createElement("ol");
+      ol.className = "req-items";
+      issues.forEach((it, idx) => {
+        const li = document.createElement("li");
+        li.className = "req-item";
+        const rank = document.createElement("span");
+        rank.className = "req-rank";
+        rank.textContent = "#" + (idx + 1);
+        const info = document.createElement("div");
+        info.className = "req-info";
+        const title = document.createElement("a");
+        title.className = "req-title";
+        title.href = it.html_url; title.target = "_blank"; title.rel = "noopener";
+        title.textContent = (it.title || "").replace(/^ขอแปลเกม\s*:\s*/i, "").trim() || it.title;
+        info.append(title);
+        if (it.comments > 0) {
+          const cm = document.createElement("small");
+          cm.textContent = `${it.comments} ความคิดเห็น`;
+          info.append(cm);
+        }
+        const votes = (it.reactions && it.reactions["+1"]) || 0;
+        const voteA = document.createElement("a");
+        voteA.className = "req-vote";
+        voteA.href = it.html_url; voteA.target = "_blank"; voteA.rel = "noopener";
+        voteA.title = "กดเข้าไปกด 👍 โหวตบน GitHub";
+        voteA.textContent = `👍 ${votes} · โหวต ↗`;
+        li.append(rank, info, voteA);
+        ol.append(li);
+      });
+      listEl.append(ol);
+    })
+    .catch(() => {
+      listEl.textContent = "";
+      const p = document.createElement("p");
+      p.className = "req-state";
+      p.append(document.createTextNode("โหลดรายการไม่สำเร็จชั่วคราว · "));
+      const a = document.createElement("a");
+      a.href = webUrl; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = "ดูบอร์ดโหวตบน GitHub ↗";
+      p.append(a);
+      listEl.append(p);
+    });
+})();
