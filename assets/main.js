@@ -1242,7 +1242,7 @@
   }
 })();
 
-/* Before / After cover comparison slider on covers.html (uses real local EN/TH cover pairs) */
+/* Before / After cover comparison slider on covers.html (all 14 games, preloaded & flicker-free) */
 (function () {
   const card = document.querySelector("[data-cover-compare]");
   if (!card) return;
@@ -1253,7 +1253,7 @@
   const titleEl = card.querySelector(".ba-title");
   const dlBtn = card.querySelector(".ba-dl");
   const picksEl = card.querySelector(".ba-picks");
-  const items = [...document.querySelectorAll("#steam-covers .cover-pick")].map(a => {
+  const items = [...document.querySelectorAll("#steam-covers .cover-pick, #steam-covers-18 .cover-pick")].map(a => {
     const img = a.querySelector("img");
     const srcEl = a.querySelector("picture source[type='image/webp']");
     const src = (img && img.getAttribute("src")) || "";
@@ -1261,8 +1261,9 @@
     if (!m) return null;
     const id = m[1];
     const name = (a.querySelector(".name") && a.querySelector(".name").textContent.trim()) || id;
+    const adult = Boolean(a.closest("#steam-covers-18"));
     return {
-      id, name,
+      id, name, adult,
       href: a.getAttribute("href") || "#",
       thSrc: src,
       thWebp: (srcEl && srcEl.getAttribute("srcset")) || `assets/steamcover-${id}.webp`,
@@ -1272,13 +1273,34 @@
   }).filter(Boolean);
   if (!items.length || !stage || !range) return;
 
-  const setImg = (imgEl, jpg, webp, alt) => {
-    const pic = imgEl.closest("picture");
-    const srcEl = pic && pic.querySelector("source[type='image/webp']");
-    if (srcEl) srcEl.srcset = webp;
-    imgEl.src = jpg;
-    imgEl.alt = alt;
-  };
+  // Detect WebP support once so preload and display use the exact same cached URL
+  const supportsWebp = (() => {
+    try {
+      const c = document.createElement("canvas");
+      return c.toDataURL && c.toDataURL("image/webp").startsWith("data:image/webp");
+    } catch (e) { return false; }
+  })();
+  const pickUrl = (jpg, webp) => supportsWebp ? webp : jpg;
+
+  const cache = new Map();
+  function preload(url) {
+    if (cache.has(url)) return cache.get(url);
+    const p = new Promise(resolve => {
+      const im = new Image();
+      im.decoding = "async";
+      im.onload = () => (im.decode ? im.decode().then(() => resolve(url), () => resolve(url)) : resolve(url));
+      im.onerror = () => resolve(url);
+      im.src = url;
+    });
+    cache.set(url, p);
+    return p;
+  }
+
+  // Strip <source> inside stage <picture> once so <img.src> is the single authoritative source (no stale srcset)
+  for (const el of [imgAfter, imgBefore]) {
+    const pic = el.closest("picture");
+    if (pic) pic.querySelectorAll("source").forEach(s => s.remove());
+  }
 
   const setPos = v => {
     const clamped = Math.max(0, Math.min(100, Number(v) || 0));
@@ -1287,25 +1309,54 @@
   };
   range.addEventListener("input", () => setPos(range.value));
 
+  let seq = 0;
   const btns = [];
   function selectItem(it) {
-    setImg(imgAfter, it.thSrc, it.thWebp, `ปก ${it.name} ภาษาไทย`);
-    setImg(imgBefore, it.enSrc, it.enWebp, `ปก ${it.name} ต้นฉบับภาษาอังกฤษ`);
+    const mySeq = ++seq;
+    for (const b of btns) b.setAttribute("aria-pressed", String(b.dataset.id === it.id));
     titleEl.textContent = it.name;
     dlBtn.href = it.href;
-    for (const b of btns) b.setAttribute("aria-pressed", String(b.dataset.id === it.id));
+    const thUrl = pickUrl(it.thSrc, it.thWebp);
+    const enUrl = pickUrl(it.enSrc, it.enWebp);
+    const alreadyReady = imgAfter.getAttribute("data-loaded") === thUrl && imgBefore.getAttribute("data-loaded") === enUrl;
+    if (alreadyReady) return;
+    stage.classList.add("loading");
+    Promise.all([preload(thUrl), preload(enUrl)]).then(() => {
+      if (mySeq !== seq) return; // user already clicked another game — discard stale load
+      imgAfter.src = thUrl;
+      imgAfter.setAttribute("data-loaded", thUrl);
+      imgAfter.alt = `ปก ${it.name} ภาษาไทย`;
+      imgBefore.src = enUrl;
+      imgBefore.setAttribute("data-loaded", enUrl);
+      imgBefore.alt = `ปก ${it.name} ต้นฉบับภาษาอังกฤษ`;
+      stage.classList.remove("loading");
+    });
   }
   for (const it of items) {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "ba-pick";
+    b.className = "ba-pick" + (it.adult ? " is-18" : "");
     b.dataset.id = it.id;
     b.textContent = it.name;
     b.setAttribute("aria-pressed", "false");
     b.addEventListener("click", () => selectItem(it));
+    b.addEventListener("pointerenter", () => {
+      preload(pickUrl(it.thSrc, it.thWebp));
+      preload(pickUrl(it.enSrc, it.enWebp));
+    }, { once: true });
     btns.push(b);
     picksEl.append(b);
   }
   selectItem(items[0]);
   setPos(50);
+
+  // Quietly preload remaining covers in background so switching feels instant
+  const warm = () => {
+    for (let i = 1; i < items.length; i++) {
+      preload(pickUrl(items[i].thSrc, items[i].thWebp));
+      preload(pickUrl(items[i].enSrc, items[i].enWebp));
+    }
+  };
+  if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 1500 });
+  else setTimeout(warm, 600);
 })();
