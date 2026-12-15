@@ -1231,7 +1231,45 @@
       more.setAttribute("aria-expanded", String(open));
       if (!open) extra.forEach(el => el.classList.add("row-extra"));
     }
-    more.addEventListener("click", () => { open = !open; layout(); });
+    // animate the reveal / collapse (the extra tiles used to pop in and out with no motion).
+    // State changes run on timers, never on animation promises: a hidden tab may not play animations at all.
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ease = "cubic-bezier(.22,1,.36,1)";
+    let busy = false;
+    function grow(h0) {
+      const h1 = row.offsetHeight;
+      if (Math.abs(h0 - h1) < 2) return;
+      row.style.overflow = "hidden";
+      row.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: 340, easing: ease });
+      setTimeout(() => { row.style.overflow = ""; }, 360);
+    }
+    more.addEventListener("click", () => {
+      if (calm || !Element.prototype.animate) { open = !open; layout(); return; }
+      if (busy) return;
+      busy = true;
+      const h0 = row.offsetHeight;
+      if (!open) {
+        const hidden = items().filter(el => el.classList.contains("row-extra"));
+        open = true; layout();
+        hidden.forEach((el, i) => el.animate(
+          [{ opacity: 0, transform: "translateY(14px) scale(.96)" }, { opacity: 1, transform: "none" }],
+          { duration: 360, delay: 40 + i * 45, easing: ease, fill: "backwards" }));
+        grow(h0);
+        setTimeout(() => { busy = false; }, 360);
+      } else {
+        const tops = [...new Set(items().map(el => el.offsetTop))].sort((x, y) => x - y);
+        const extra = items().filter(el => el.offsetTop > tops[1]);
+        extra.forEach(el => el.animate(
+          [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(10px) scale(.97)" }],
+          { duration: 170, easing: "ease-in", fill: "forwards" }));
+        setTimeout(() => {
+          open = false; layout();
+          extra.forEach(el => el.getAnimations().forEach(an => an.cancel()));
+          grow(h0);
+          setTimeout(() => { busy = false; }, 360);
+        }, 170);
+      }
+    });
     row.addEventListener("scroll", () => {
       edges();
       if (!swiped && row.scrollLeft > 20) { swiped = true; hint.classList.add("gone"); }
