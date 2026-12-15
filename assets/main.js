@@ -47,44 +47,278 @@
   const lines = Math.floor(mods.reduce((n, m) => n + (m.lines || 0), 0) / 1000) * 1000;
   document.querySelectorAll('[data-stat="lines"]').forEach(b => { b.dataset.count = lines; b.textContent = lines.toLocaleString("en-US") + "+"; });
 
-  // under each download button: update date · Steam cover/logo link · what changed
+  // under each download button: update date · real file size · live downloads · Steam cover/logo link · changelog
   const fmtDate = d => new Date(d).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" });
-  function meta(id, date) {
+  const fmtSize = b => {
+    if (!b || b <= 0) return "";
+    if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + " MB";
+    return Math.max(1, Math.round(b / 1024)) + " KB";
+  };
+
+  const liveUpdated = {};
+  const liveDownloads = {};
+  const liveReleases = {};
+  const liveSizes = {};
+  let hasLiveDownloads = false;
+  for (const [id, m] of Object.entries(SITE.mods)) {
+    liveUpdated[id] = m.date ? Date.parse(m.date) || 0 : 0;
+    liveSizes[id] = m.size || 0;
+  }
+
+  // Safe Markdown-to-DOM renderer for real GitHub Release notes (no raw innerHTML)
+  function appendInlineMd(parent, text) {
+    const re = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^)\s]+\)|https?:\/\/[^\s)]+)/g;
+    let last = 0, match;
+    while ((match = re.exec(text)) !== null) {
+      if (match.index > last) parent.append(document.createTextNode(text.slice(last, match.index)));
+      const tok = match[0];
+      if (tok.startsWith("**") && tok.endsWith("**")) {
+        const b = document.createElement("strong");
+        b.textContent = tok.slice(2, -2);
+        parent.append(b);
+      } else if (tok.startsWith("`") && tok.endsWith("`")) {
+        const c = document.createElement("code");
+        c.textContent = tok.slice(1, -1);
+        parent.append(c);
+      } else if (tok.startsWith("[")) {
+        const m = tok.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
+        if (m) {
+          const a = document.createElement("a");
+          a.href = m[2]; a.target = "_blank"; a.rel = "noopener";
+          a.textContent = m[1];
+          parent.append(a);
+        } else {
+          parent.append(document.createTextNode(tok));
+        }
+      } else {
+        const a = document.createElement("a");
+        a.href = tok; a.target = "_blank"; a.rel = "noopener";
+        a.textContent = tok;
+        parent.append(a);
+      }
+      last = match.index + tok.length;
+    }
+    if (last < text.length) parent.append(document.createTextNode(text.slice(last)));
+  }
+
+  function renderReleaseBody(md) {
+    const frag = document.createDocumentFragment();
+    const lines = String(md || "").replace(/\r\n?/g, "\n").split("\n");
+    let ul = null, ol = null;
+    const flushLists = () => { ul = null; ol = null; };
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line) { flushLists(); continue; }
+      if (/^---+$/.test(line)) {
+        flushLists();
+        frag.append(document.createElement("hr"));
+        continue;
+      }
+      const h = line.match(/^#{1,4}\s+(.+)$/);
+      if (h) {
+        flushLists();
+        const el = document.createElement("h4");
+        appendInlineMd(el, h[1]);
+        frag.append(el);
+        continue;
+      }
+      const liU = line.match(/^[-*]\s+(.+)$/);
+      if (liU) {
+        ol = null;
+        if (!ul) { ul = document.createElement("ul"); frag.append(ul); }
+        const li = document.createElement("li");
+        appendInlineMd(li, liU[1]);
+        ul.append(li);
+        continue;
+      }
+      const liO = line.match(/^\d+\.\s+(.+)$/);
+      if (liO) {
+        ul = null;
+        if (!ol) { ol = document.createElement("ol"); frag.append(ol); }
+        const li = document.createElement("li");
+        appendInlineMd(li, liO[1]);
+        ol.append(li);
+        continue;
+      }
+      flushLists();
+      const p = document.createElement("p");
+      appendInlineMd(p, line);
+      frag.append(p);
+    }
+    return frag;
+  }
+
+  // Changelog Modal (lazy-created, populated from real GitHub Releases)
+  let clModal = null, clLastFocus = null;
+  function closeChangelog() {
+    if (!clModal || !clModal.classList.contains("open")) return;
+    clModal.classList.remove("open");
+    clModal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    if (clLastFocus && clLastFocus.focus) clLastFocus.focus();
+  }
+  function openChangelog(id) {
     const m = SITE.mods[id];
+    const rels = liveReleases[id];
+    if (!m || !rels || !rels.length) return false;
+    if (!clModal) {
+      clModal = document.createElement("div");
+      clModal.className = "cl-modal";
+      clModal.setAttribute("role", "dialog");
+      clModal.setAttribute("aria-modal", "true");
+      clModal.setAttribute("aria-labelledby", "clModalTitle");
+      clModal.setAttribute("aria-hidden", "true");
+      clModal.innerHTML =
+        '<div class="cl-backdrop" data-cl-close></div>' +
+        '<div class="cl-dialog">' +
+          '<div class="cl-head">' +
+            '<div><h3 id="clModalTitle"></h3><p class="cl-sub"></p></div>' +
+            '<button type="button" class="cl-close" data-cl-close aria-label="ปิดหน้าต่าง">×</button>' +
+          '</div>' +
+          '<div class="cl-body"></div>' +
+          '<div class="cl-foot">' +
+            '<a class="btn cl-gh" target="_blank" rel="noopener">เปิดหน้า GitHub Releases ↗</a>' +
+            '<button type="button" class="btn primary" data-cl-close>ปิด</button>' +
+          '</div>' +
+        '</div>';
+      clModal.addEventListener("click", e => {
+        if (e.target.closest("[data-cl-close]")) closeChangelog();
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && clModal && clModal.classList.contains("open")) closeChangelog();
+      });
+      document.body.append(clModal);
+    }
+    clLastFocus = document.activeElement;
+    clModal.querySelector("#clModalTitle").textContent = "ประวัติอัปเดต · " + (m.short || m.name);
+    const totalDl = liveDownloads[id] || 0;
+    const subParts = [`${rels.length} เวอร์ชัน`];
+    if (totalDl > 0) subParts.push(`ดาวน์โหลดสะสม ${totalDl.toLocaleString("en-US")} ครั้ง`);
+    clModal.querySelector(".cl-sub").textContent = subParts.join(" · ");
+    const ghLink = clModal.querySelector(".cl-gh");
+    ghLink.href = `${SITE.repo}/releases/tag/${m.tag}`;
+    const body = clModal.querySelector(".cl-body");
+    body.textContent = "";
+    for (let i = 0; i < rels.length; i++) {
+      const r = rels[i];
+      const sec = document.createElement("section");
+      sec.className = "cl-ver" + (i === 0 ? " latest" : "");
+      const vh = document.createElement("div");
+      vh.className = "cl-ver-head";
+      const tag = document.createElement("span");
+      tag.className = "badge" + (i === 0 ? " ai" : "");
+      const vm = (r.tag_name || "").match(/-v(.+)$/);
+      tag.textContent = vm ? "v" + vm[1] : r.tag_name;
+      vh.append(tag);
+      if (i === 0) {
+        const cur = document.createElement("span");
+        cur.className = "cl-latest";
+        cur.textContent = "ล่าสุด";
+        vh.append(cur);
+      }
+      const metaSpan = document.createElement("span");
+      metaSpan.className = "cl-ver-meta";
+      const bits = [];
+      if (r.published_at) bits.push(fmtDate(r.published_at));
+      const zipAsset = (r.assets || []).find(a => /\.zip$/i.test(a.name || ""));
+      if (zipAsset && zipAsset.size) bits.push(fmtSize(zipAsset.size));
+      const rDl = (r.assets || []).reduce((s, a) => s + (a.download_count || 0), 0);
+      if (rDl > 0) bits.push(`โหลด ${rDl.toLocaleString("en-US")} ครั้ง`);
+      metaSpan.textContent = bits.join(" · ");
+      vh.append(metaSpan);
+      sec.append(vh);
+      const mdBox = document.createElement("div");
+      mdBox.className = "cl-md";
+      mdBox.append(renderReleaseBody(r.body || "ไม่มีบันทึกรายละเอียด"));
+      sec.append(mdBox);
+      body.append(sec);
+    }
+    body.scrollTop = 0;
+    clModal.classList.add("open");
+    clModal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    clModal.querySelector(".cl-close").focus();
+    return true;
+  }
+
+  function meta(id, date, size, downloads) {
+    const m = SITE.mods[id];
+    const sz = fmtSize(size != null ? size : liveSizes[id]);
+    const dl = downloads != null ? downloads : liveDownloads[id];
+    const hasNotes = Boolean(liveReleases[id] && liveReleases[id].length);
     document.querySelectorAll(`[data-meta="${id}"]`).forEach(p => {
       p.textContent = "";
+      const nodes = [];
+      const addSep = () => { const s = document.createElement("span"); s.className = "sep"; s.textContent = "·"; nodes.push(s); };
       const item = document.createElement("span");
       item.className = "meta-item";
       item.textContent = `อัปเดต ${fmtDate(date)}`;
-      const s1 = document.createElement("span"); s1.className = "sep"; s1.textContent = "·";
+      nodes.push(item);
+      if (sz) {
+        addSep();
+        const szEl = document.createElement("span");
+        szEl.className = "meta-item";
+        szEl.textContent = sz;
+        nodes.push(szEl);
+      }
+      if (dl > 0) {
+        addSep();
+        const dlEl = document.createElement("span");
+        dlEl.className = "meta-item meta-dl";
+        dlEl.textContent = `โหลดแล้ว ${dl.toLocaleString("en-US")} ครั้ง`;
+        nodes.push(dlEl);
+      }
+      addSep();
       const covA = document.createElement("a");
       covA.href = m.adult ? "covers.html#steam-covers-18" : "covers.html#steam-covers";
       covA.textContent = "ปก/โลโก้ Steam";
-      const s = document.createElement("span"); s.className = "sep"; s.textContent = "·";
+      nodes.push(covA);
+      addSep();
       const a = document.createElement("a");
-      a.href = `${SITE.repo}/releases/tag/${m.tag}`; a.target = "_blank"; a.rel = "noopener";
-      a.textContent = "ดูว่าแก้อะไรบ้าง ↗";
-      p.append(item, s1, covA, s, a);
+      a.href = `${SITE.repo}/releases/tag/${m.tag}`;
+      a.target = "_blank"; a.rel = "noopener";
+      a.textContent = hasNotes ? "ดูว่าแก้อะไรบ้าง" : "ดูว่าแก้อะไรบ้าง ↗";
+      if (hasNotes) {
+        a.addEventListener("click", e => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          if (openChangelog(id)) e.preventDefault();
+        });
+      }
+      nodes.push(a);
+      p.append(...nodes);
     });
   }
-  for (const [id, m] of Object.entries(SITE.mods)) if (m.date) meta(id, m.date);
-  // live update date of each release (static values stay if GitHub can't be reached)
-  const liveUpdated = {};
-  for (const [id, m] of Object.entries(SITE.mods)) liveUpdated[id] = m.date ? Date.parse(m.date) || 0 : 0;
-  let onLiveDates = null;
+  for (const [id, m] of Object.entries(SITE.mods)) if (m.date) meta(id, m.date, m.size, 0);
+  // live update date, real file size, real download counts, and release notes from GitHub Releases
+  let onLiveReleases = null;
   if (document.querySelector("[data-meta]") && window.fetch) {
     fetch(SITE.repo.replace("https://github.com/", "https://api.github.com/repos/") + "/releases?per_page=100")
       .then(r => r.ok ? r.json() : [])
       .then(rels => {
+        if (!Array.isArray(rels) || !rels.length) return;
+        let totalSum = 0;
         for (const [id, m] of Object.entries(SITE.mods)) {
-          const rel = rels.find(r => r.tag_name === m.tag);
-          if (rel && rel.published_at) {
-            meta(id, rel.published_at);
-            const ts = Date.parse(rel.published_at);
+          const prefix = id + "-v";
+          const gameRels = rels
+            .filter(r => r.tag_name === m.tag || (r.tag_name && r.tag_name.startsWith(prefix)))
+            .sort((a, b) => (Date.parse(b.published_at || 0) || 0) - (Date.parse(a.published_at || 0) || 0));
+          if (gameRels.length) liveReleases[id] = gameRels;
+          const dlSum = gameRels.reduce((sum, r) =>
+            sum + (r.assets || []).reduce((s, a) => s + (a.download_count || 0), 0), 0);
+          liveDownloads[id] = dlSum;
+          totalSum += dlSum;
+          const latest = gameRels.find(r => r.tag_name === m.tag) || gameRels[0];
+          const zipAsset = latest && (latest.assets || []).find(a => a.name === m.file || /\.zip$/i.test(a.name || ""));
+          if (zipAsset && zipAsset.size) liveSizes[id] = zipAsset.size;
+          const pub = (latest && latest.published_at) || m.date;
+          if (latest && latest.published_at) {
+            const ts = Date.parse(latest.published_at);
             if (ts) liveUpdated[id] = ts;
           }
+          if (pub) meta(id, pub, liveSizes[id], dlSum);
         }
-        if (onLiveDates) onLiveDates();
+        hasLiveDownloads = totalSum > 0;
+        if (onLiveReleases) onLiveReleases();
       }).catch(() => {});
   }
 
@@ -257,6 +491,14 @@
         if (q.adult) { const b = document.createElement("span"); b.className = "q-18"; b.textContent = "18+"; it.append(b); }
         const s = document.createElement("span"); s.className = "q-status " + (q.status || "planned"); s.textContent = LABEL[q.status] || LABEL.planned;
         it.append(s);
+        if (typeof q.progress === "number" && q.progress >= 0 && q.progress <= 100) {
+          const pct = Math.round(q.progress);
+          const pr = document.createElement("span");
+          pr.className = "q-prog";
+          pr.setAttribute("aria-label", `ความคืบหน้า ${pct}%`);
+          pr.innerHTML = `<span class="q-bar"><i style="width:${pct}%"></i></span><b>${pct}%</b>`;
+          it.append(pr);
+        }
         if (q.store) it.insertAdjacentHTML("beforeend", '<span class="q-arr" aria-hidden="true">↗</span>');
         list.append(it);
       }
@@ -449,6 +691,10 @@
         // Clear search if the target card is hidden
         if (card.classList.contains("mod-hidden")) {
           input.value = "";
+          if (activeGenre) {
+            activeGenre = "";
+            for (const gb of genreBtns) gb.setAttribute("aria-pressed", String(gb.dataset.genre === ""));
+          }
           filter("");
         }
         card.classList.add("in");
@@ -502,15 +748,56 @@
     btnUpdated.type = "button";
     btnUpdated.textContent = "อัปเดตล่าสุด";
     btnUpdated.setAttribute("aria-pressed", "false");
+    const btnPopular = document.createElement("button");
+    btnPopular.type = "button";
+    btnPopular.textContent = "ยอดนิยม";
+    btnPopular.setAttribute("aria-pressed", "false");
+    btnPopular.hidden = true;
     const btnAZ = document.createElement("button");
     btnAZ.type = "button";
     btnAZ.textContent = "A–Z";
     btnAZ.setAttribute("aria-pressed", "false");
-    sortBox.append(sortPill, btnLatest, btnUpdated, btnAZ);
+    sortBox.append(sortPill, btnLatest, btnUpdated, btnPopular, btnAZ);
 
     sRow.append(sBox, sortBox, countEl);
 
-    const sortBtns = { latest: btnLatest, updated: btnUpdated, az: btnAZ };
+    // Genre filter chips (only shown when this page has 2+ distinct genres)
+    const genreCounts = new Map();
+    for (const card of modCards) {
+      const m = SITE.mods[card.id] || {};
+      for (const g of (m.genres || [])) genreCounts.set(g, (genreCounts.get(g) || 0) + 1);
+    }
+    let activeGenre = "";
+    const genreBtns = [];
+    let genreBar = null;
+    if (genreCounts.size >= 2) {
+      genreBar = document.createElement("div");
+      genreBar.className = "genre-bar";
+      genreBar.setAttribute("role", "group");
+      genreBar.setAttribute("aria-label", "กรองตามแนวเกม");
+      const entries = [["", modCards.length], ...[...genreCounts.entries()].sort((a, b) => b[1] - a[1])];
+      for (const [g, cnt] of entries) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "genre-chip";
+        b.dataset.genre = g;
+        b.setAttribute("aria-pressed", String(g === ""));
+        const lbl = document.createElement("span");
+        lbl.textContent = g || "ทั้งหมด";
+        const num = document.createElement("em");
+        num.textContent = cnt;
+        b.append(lbl, num);
+        b.addEventListener("click", () => {
+          activeGenre = (activeGenre === g && g !== "") ? "" : g;
+          for (const gb of genreBtns) gb.setAttribute("aria-pressed", String(gb.dataset.genre === activeGenre));
+          filter(input.value);
+        });
+        genreBtns.push(b);
+        genreBar.append(b);
+      }
+    }
+
+    const sortBtns = { latest: btnLatest, updated: btnUpdated, popular: btnPopular, az: btnAZ };
     function syncPill(activeBtn, instant) {
       if (!activeBtn || !activeBtn.offsetWidth) return;
       if (instant) sortPill.style.transition = "none";
@@ -561,7 +848,9 @@
         ? [...origOrder].sort((a, b) => a.key.localeCompare(b.key, "en"))
         : mode === "updated"
           ? [...origOrder].sort((a, b) => ((liveUpdated[b.id] || 0) - (liveUpdated[a.id] || 0)) || (a.idx - b.idx))
-          : origOrder;
+          : mode === "popular"
+            ? [...origOrder].sort((a, b) => ((liveDownloads[b.id] || 0) - (liveDownloads[a.id] || 0)) || (a.idx - b.idx))
+            : origOrder;
       const targets = [
         ...ordered.map(it => it.chip).filter(Boolean),
         ...ordered.map(it => it.card),
@@ -575,10 +864,19 @@
     }
     btnLatest.addEventListener("click", () => applySort("latest"));
     btnUpdated.addEventListener("click", () => applySort("updated"));
+    btnPopular.addEventListener("click", () => applySort("popular"));
     btnAZ.addEventListener("click", () => applySort("az"));
-    onLiveDates = () => { if (curSort === "updated") applySort("updated", true); };
+    onLiveReleases = () => {
+      if (hasLiveDownloads && btnPopular.hidden) {
+        btnPopular.hidden = false;
+        requestAnimationFrame(() => syncPill(sortBtns[curSort], true));
+      }
+      if (curSort === "updated") applySort("updated", true);
+      else if (curSort === "popular") applySort("popular", true);
+    };
 
     tools.append(strip, sRow);
+    if (genreBar) tools.append(genreBar);
 
     modsGrid.before(tools);
 
@@ -593,11 +891,11 @@
     const index = modCards.map(card => {
       const m = SITE.mods[card.id] || {};
       const hay = norm([
-        card.id, m.name, m.short, ...(m.aliases || []),
+        card.id, m.name, m.short, ...(m.aliases || []), ...(m.genres || []),
         card.querySelector("h3") ? card.querySelector("h3").textContent : "",
         card.querySelector("ul") ? card.querySelector("ul").textContent : ""
       ].join(" "));
-      return { card, hay };
+      return { card, hay, genres: m.genres || [] };
     });
 
     const otherMods = Object.entries(SITE.mods)
@@ -620,11 +918,14 @@
         if (useAnim && !hid) before.set(item.card, item.card.getBoundingClientRect());
       }
       let shown = 0;
+      const filtering = Boolean(q || activeGenre);
       for (const item of index) {
-        const hit = !q || item.hay.includes(q);
+        const hitQ = !q || item.hay.includes(q);
+        const hitG = !activeGenre || item.genres.includes(activeGenre);
+        const hit = hitQ && hitG;
         item.card.classList.toggle("mod-hidden", !hit);
         const chip = strip.querySelector(`a[href="#${item.card.id}"]`);
-        if (chip) chip.classList.toggle("dim", Boolean(q && !hit));
+        if (chip) chip.classList.toggle("dim", Boolean(filtering && !hit));
         if (hit) {
           item.card.classList.add("in");
           shown++;
@@ -652,7 +953,7 @@
           }
         }
       }
-      if (q) {
+      if (filtering) {
         countEl.textContent = `แสดง ${shown} จาก ${index.length} เกม`;
         countEl.classList.add("show");
         countEl.removeAttribute("aria-hidden");
@@ -660,14 +961,30 @@
         countEl.classList.remove("show");
         countEl.setAttribute("aria-hidden", "true");
       }
-      if (q && shown === 0) {
-        const cross = otherMods.filter(o => o.hay.includes(q));
+      if (filtering && shown === 0) {
+        const cross = q ? otherMods.filter(o => o.hay.includes(q)) : [];
         emptyBox.innerHTML = "";
         const p = document.createElement("p");
-        p.textContent = `ไม่พบเกมที่ตรงกับ “${raw.trim()}” ในหน้านี้`;
+        p.textContent = q && activeGenre
+          ? `ไม่พบเกมแนว “${activeGenre}” ที่ตรงกับ “${raw.trim()}”`
+          : q
+            ? `ไม่พบเกมที่ตรงกับ “${raw.trim()}” ในหน้านี้`
+            : `ไม่พบเกมแนว “${activeGenre}” ในหน้านี้`;
         emptyBox.append(p);
         const btns = document.createElement("div");
         btns.className = "btns";
+        if (activeGenre) {
+          const rst = document.createElement("button");
+          rst.type = "button";
+          rst.className = "btn primary";
+          rst.textContent = "แสดงทุกแนวเกม";
+          rst.addEventListener("click", () => {
+            activeGenre = "";
+            for (const gb of genreBtns) gb.setAttribute("aria-pressed", String(gb.dataset.genre === ""));
+            filter(input.value);
+          });
+          btns.append(rst);
+        }
         for (const o of cross) {
           const a = document.createElement("a");
           a.className = "btn primary";
@@ -675,11 +992,13 @@
           a.textContent = (o.m.adult ? "อยู่ในหน้าม็อดเกม 18+: " : "อยู่ในหน้าหลัก: ") + (o.m.short || o.m.name) + " →";
           btns.append(a);
         }
-        const req = document.createElement("a");
-        req.className = cross.length ? "btn" : "btn primary";
-        req.href = "report.html?type=idea&gameName=" + encodeURIComponent(raw.trim());
-        req.textContent = "อยากให้แปลเกมนี้? เสนอชื่อเกมได้ที่นี่ →";
-        btns.append(req);
+        if (q) {
+          const req = document.createElement("a");
+          req.className = (cross.length || activeGenre) ? "btn" : "btn primary";
+          req.href = "report.html?type=idea&gameName=" + encodeURIComponent(raw.trim());
+          req.textContent = "อยากให้แปลเกมนี้? เสนอชื่อเกมได้ที่นี่ →";
+          btns.append(req);
+        }
         emptyBox.append(btns);
         emptyBox.hidden = false;
       } else {
