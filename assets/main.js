@@ -1310,19 +1310,35 @@
   range.addEventListener("input", () => setPos(range.value));
 
   let seq = 0;
+  let initialized = false;
   const btns = [];
+  const animateSwap = () => {
+    if (calm || !Element.prototype.animate) return;
+    for (const im of [imgAfter, imgBefore]) {
+      im.animate(
+        [{ opacity: .28, transform: "scale(1.03)" }, { opacity: 1, transform: "scale(1)" }],
+        { duration: 240, easing: "cubic-bezier(.22,1,.36,1)" }
+      );
+    }
+    titleEl.animate(
+      [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
+      { duration: 220, easing: "cubic-bezier(.22,1,.36,1)" }
+    );
+  };
   function selectItem(it) {
     const mySeq = ++seq;
     for (const b of btns) b.setAttribute("aria-pressed", String(b.dataset.id === it.id));
-    titleEl.textContent = it.name;
     dlBtn.href = it.href;
     const thUrl = pickUrl(it.thSrc, it.thWebp);
     const enUrl = pickUrl(it.enSrc, it.enWebp);
     const alreadyReady = imgAfter.getAttribute("data-loaded") === thUrl && imgBefore.getAttribute("data-loaded") === enUrl;
-    if (alreadyReady) return;
+    if (alreadyReady) { titleEl.textContent = it.name; return; }
     stage.classList.add("loading");
     Promise.all([preload(thUrl), preload(enUrl)]).then(() => {
       if (mySeq !== seq) return; // user already clicked another game — discard stale load
+      const doAnim = initialized;
+      initialized = true;
+      titleEl.textContent = it.name;
       imgAfter.src = thUrl;
       imgAfter.setAttribute("data-loaded", thUrl);
       imgAfter.alt = `ปก ${it.name} ภาษาไทย`;
@@ -1330,6 +1346,7 @@
       imgBefore.setAttribute("data-loaded", enUrl);
       imgBefore.alt = `ปก ${it.name} ต้นฉบับภาษาอังกฤษ`;
       stage.classList.remove("loading");
+      if (doAnim) animateSwap();
     });
   }
   for (const it of items) {

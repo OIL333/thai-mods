@@ -1176,13 +1176,16 @@ picture.wp { display: contents; }
 .ba-pick {
   padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line);
   background: var(--bg2); color: var(--muted); font: inherit; font-size: .82rem; font-weight: 600;
-  cursor: pointer; transition: border-color .16s, color .16s, background-color .16s;
+  cursor: pointer;
+  transition: border-color .2s ease, color .2s ease, background-color .2s ease, transform .18s cubic-bezier(.22,1,.36,1), box-shadow .2s ease;
 }
-.ba-pick:hover { border-color: var(--accent); color: var(--text); }
+.ba-pick:hover { border-color: var(--accent); color: var(--text); transform: translateY(-1px); }
+.ba-pick:active { transform: scale(.96); }
 .ba-pick[aria-pressed="true"] {
   border-color: transparent; color: #fff;
   background: linear-gradient(90deg, var(--accent), var(--accent2));
   background-origin: border-box;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 32%, transparent);
   text-shadow: 0 1px 2px rgba(0,0,0,.28);
 }
 .ba-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 2px; }
