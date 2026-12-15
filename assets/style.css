@@ -1146,8 +1146,9 @@ picture.wp { display: contents; }
 }
 .ba-tag.left { left: 10px; }
 .ba-tag.right {
-  right: 10px;
+  right: 10px; border-color: transparent;
   background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 85%, #0b1020), color-mix(in srgb, var(--accent2) 85%, #0b1020));
+  background-origin: border-box;
 }
 .ba-line {
   position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); z-index: 3;

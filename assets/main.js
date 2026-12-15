@@ -1312,18 +1312,20 @@
   let seq = 0;
   let initialized = false;
   const btns = [];
+  let anims = [];
   const animateSwap = () => {
     if (calm || !Element.prototype.animate) return;
-    for (const im of [imgAfter, imgBefore]) {
-      im.animate(
-        [{ opacity: .28, transform: "scale(1.03)" }, { opacity: 1, transform: "scale(1)" }],
-        { duration: 240, easing: "cubic-bezier(.22,1,.36,1)" }
-      );
-    }
-    titleEl.animate(
-      [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
-      { duration: 220, easing: "cubic-bezier(.22,1,.36,1)" }
-    );
+    anims.forEach(a => a.cancel());
+    anims = [
+      ...[imgAfter, imgBefore].map(im => im.animate(
+        [{ opacity: 0, transform: "translateY(10px) scale(.975)" }, { opacity: 1, transform: "translateY(0) scale(1)" }],
+        { duration: 320, easing: "cubic-bezier(.22,1,.36,1)" }
+      )),
+      titleEl.animate(
+        [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
+        { duration: 280, easing: "cubic-bezier(.22,1,.36,1)" }
+      ),
+    ];
   };
   function selectItem(it) {
     const mySeq = ++seq;
