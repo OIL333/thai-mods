@@ -1244,6 +1244,7 @@
 
 /* Before / After cover comparison slider on covers.html (all 14 games, preloaded & flicker-free) */
 (function () {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; // own copy: this IIFE cannot see the one at the top
   const card = document.querySelector("[data-cover-compare]");
   if (!card) return;
   const stage = card.querySelector(".ba-stage");
@@ -1316,6 +1317,7 @@
   const animateSwap = () => {
     if (calm || !Element.prototype.animate) return;
     anims.forEach(a => a.cancel());
+    [imgAfter, imgBefore].forEach(im => im.getAnimations().forEach(a => a.cancel())); // drop the held fade-out
     anims = [
       ...[imgAfter, imgBefore].map(im => im.animate(
         [{ opacity: 0, transform: "translateY(10px) scale(.975)" }, { opacity: 1, transform: "translateY(0) scale(1)" }],
@@ -1336,7 +1338,10 @@
     const alreadyReady = imgAfter.getAttribute("data-loaded") === thUrl && imgBefore.getAttribute("data-loaded") === enUrl;
     if (alreadyReady) { titleEl.textContent = it.name; return; }
     stage.classList.add("loading");
-    Promise.all([preload(thUrl), preload(enUrl)]).then(() => {
+    const fadeOut = initialized && !calm && Element.prototype.animate
+      ? Promise.all([imgAfter, imgBefore].map(im => im.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: "ease-out", fill: "forwards" }).finished.catch(() => {})))
+      : Promise.resolve();
+    Promise.all([preload(thUrl), preload(enUrl), fadeOut]).then(() => {
       if (mySeq !== seq) return; // user already clicked another game — discard stale load
       const doAnim = initialized;
       initialized = true;
