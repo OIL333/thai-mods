@@ -759,7 +759,8 @@
     btnAZ.setAttribute("aria-pressed", "false");
     sortBox.append(sortPill, btnLatest, btnUpdated, btnPopular, btnAZ);
 
-    sRow.append(sBox, sortBox, countEl);
+    sBox.append(countEl); // inside the search box: showing it must not re-wrap the row (it used to push the chips down)
+    sRow.append(sBox, sortBox);
 
     // Genre filter chips (only shown when this page has 2+ distinct genres)
     const genreCounts = new Map();
@@ -954,11 +955,13 @@
         }
       }
       if (filtering) {
-        countEl.textContent = `แสดง ${shown} จาก ${index.length} เกม`;
+        countEl.textContent = `${shown} จาก ${index.length} เกม`;
         countEl.classList.add("show");
+        sBox.classList.add("has-count");
         countEl.removeAttribute("aria-hidden");
       } else {
         countEl.classList.remove("show");
+        sBox.classList.remove("has-count");
         countEl.setAttribute("aria-hidden", "true");
       }
       if (filtering && shown === 0) {
