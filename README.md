@@ -16,7 +16,7 @@
 | VA-11 Hall-A: Cyberpunk Bartender Action | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/va11halla-v1.0.0) |
 | Kindred Spirits on the Roof (+ DLC: Full Chorus) (18+) | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/kindredspirits-v1.0.1) |
 | Summer Pockets REFLECTION BLUE | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/summerpocketsrb-v1.0.0) |
-| Lil Gator Game (+ DLC: In the Dark) | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/lilgatorgame-v1.0.1) |
+| Lil Gator Game (+ DLC: In the Dark) | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/lilgatorgame-v1.0.2) |
 | Undusted: Letters from the Past | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/undusted-v1.0.1) |
 | Helltaker | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/helltaker-v1.0.1) |
 | Quickie: A Love Hotel Story (18+) | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/quickie-v1.0.0) |
