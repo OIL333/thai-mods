@@ -393,9 +393,15 @@
     const icoDl = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>';
     const icoCopy = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
     const icoOk = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>';
+    function stylePaymentCard(fig, method) {
+      fig.style.setProperty("--pay", method.color || "#1769aa");
+      fig.style.setProperty("--ink", method.ink || "#fff");
+      fig.style.setProperty("--tint", method.ink ? "white" : "black");
+    }
     for (const q of SITE.donate.qrImages || []) {
       const fig = document.createElement("figure"); fig.className = "qr-card";
-      const head = document.createElement("div"); head.className = "qr-head"; head.style.background = q.color || "var(--accent)";
+      const head = document.createElement("div"); head.className = "qr-head";
+      stylePaymentCard(fig, q);
       head.innerHTML = "<b></b><small></small>";
       head.querySelector("b").textContent = q.label;
       head.querySelector("small").textContent = q.sub || "";
@@ -403,7 +409,6 @@
       img.width = 600; img.height = 600; img.loading = "eager"; // main content of donate.html: load right away
       const name = document.createElement("figcaption"); name.textContent = SITE.donate.accountName || "";
       const save = document.createElement("a"); save.className = "qr-act";
-      save.style.setProperty("--c", q.color || "var(--accent)");
       save.href = q.src; save.download = "TripleT-" + q.src.split("/").pop();
       save.innerHTML = icoDl + "<span>บันทึกรูป QR</span>";
       fig.append(head, img, name, save);
@@ -413,7 +418,8 @@
     const bk = SITE.donate.bank;
     if (bk && bk.number) {
       const fig = document.createElement("figure"); fig.className = "qr-card bank-card";
-      const head = document.createElement("div"); head.className = "qr-head"; head.style.background = bk.color || "var(--accent)";
+      const head = document.createElement("div"); head.className = "qr-head";
+      stylePaymentCard(fig, bk);
       head.innerHTML = "<b></b><small></small>";
       head.querySelector("b").textContent = bk.label;
       head.querySelector("small").textContent = bk.sub || "";
@@ -430,7 +436,6 @@
       body.append(icon, label, no);
       const name = document.createElement("figcaption"); name.textContent = SITE.donate.accountName || "";
       const btn = document.createElement("button"); btn.type = "button"; btn.className = "qr-act";
-      btn.style.setProperty("--c", bk.color || "#00a650");
       btn.innerHTML = icoCopy + "<span>คัดลอกเลขบัญชี</span>";
       btn.onclick = () => {
         const digits = bk.number.replace(/\D/g, "");
