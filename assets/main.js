@@ -48,7 +48,7 @@
   document.querySelectorAll('[data-stat="lines"]').forEach(b => { b.dataset.count = lines; b.textContent = lines.toLocaleString("en-US") + "+"; });
 
   // under each download button: update date · real file size · live downloads · Steam cover/logo link · changelog
-  const fmtDate = d => new Date(d).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" });
+  const fmtDate = d => new Date(d).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Bangkok" });
   const fmtSize = b => {
     if (!b || b <= 0) return "";
     if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + " MB";
@@ -201,18 +201,27 @@
     ghLink.href = `${SITE.repo}/releases/tag/${m.tag}`;
     const body = clModal.querySelector(".cl-body");
     body.textContent = "";
-    for (let i = 0; i < rels.length; i++) {
-      const r = rels[i];
+    const days = new Map();
+    for (const release of rels) {
+      const date = release.published_at && Number.isFinite(Date.parse(release.published_at))
+        ? fmtDate(release.published_at) : null;
+      const key = date || release;
+      if (!days.has(key)) days.set(key, []);
+      days.get(key).push(release);
+    }
+    const versionLabel = release => (release.tag_name || "").replace(/^.*-v/, "v");
+    for (const [day, versions] of days) {
+      const [r, ...earlier] = versions;
+      const latest = r === rels[0];
       const sec = document.createElement("section");
-      sec.className = "cl-ver" + (i === 0 ? " latest" : "");
+      sec.className = "cl-ver" + (latest ? " latest" : "");
       const vh = document.createElement("div");
       vh.className = "cl-ver-head";
       const tag = document.createElement("span");
-      tag.className = "badge" + (i === 0 ? " ai" : "");
-      const vm = (r.tag_name || "").match(/-v(.+)$/);
-      tag.textContent = vm ? "v" + vm[1] : r.tag_name;
+      tag.className = "badge" + (latest ? " ai" : "");
+      tag.textContent = versionLabel(r);
       vh.append(tag);
-      if (i === 0) {
+      if (latest) {
         const cur = document.createElement("span");
         cur.className = "cl-latest";
         cur.textContent = "ล่าสุด";
@@ -221,11 +230,11 @@
       const metaSpan = document.createElement("span");
       metaSpan.className = "cl-ver-meta";
       const bits = [];
-      if (r.published_at) bits.push(fmtDate(r.published_at));
+      if (typeof day === "string") bits.push(day);
       const zipAsset = (r.assets || []).find(a => /\.zip$/i.test(a.name || ""));
       if (zipAsset && zipAsset.size) bits.push(fmtSize(zipAsset.size));
-      const rDl = (r.assets || []).reduce((s, a) => s + (a.download_count || 0), 0);
-      if (rDl > 0) bits.push(`โหลด ${rDl.toLocaleString("en-US")} ครั้ง`);
+      const rDl = versions.flatMap(v => v.assets || []).reduce((s, a) => s + (a.download_count || 0), 0);
+      if (rDl > 0) bits.push(`${earlier.length ? "โหลดรวม" : "โหลด"} ${rDl.toLocaleString("en-US")} ครั้ง`);
       metaSpan.textContent = bits.join(" · ");
       vh.append(metaSpan);
       sec.append(vh);
@@ -233,6 +242,22 @@
       mdBox.className = "cl-md";
       mdBox.append(renderReleaseBody(r.body || "ไม่มีบันทึกรายละเอียด"));
       sec.append(mdBox);
+      if (earlier.length) {
+        const details = document.createElement("details");
+        details.className = "cl-earlier";
+        const summary = document.createElement("summary");
+        summary.textContent = "รุ่นก่อนหน้าในวันเดียวกัน · " + earlier.map(versionLabel).join(", ");
+        details.append(summary);
+        for (const old of earlier) {
+          const notes = document.createElement("div");
+          notes.className = "cl-md";
+          const title = document.createElement("strong");
+          title.textContent = versionLabel(old);
+          notes.append(title, renderReleaseBody(old.body || "ไม่มีบันทึกรายละเอียด"));
+          details.append(notes);
+        }
+        sec.append(details);
+      }
       body.append(sec);
     }
     body.scrollTop = 0;
