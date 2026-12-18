@@ -135,6 +135,16 @@ window.SITE = {
       store: "https://store.steampowered.com/app/1517850/",
       notice: "",
     },
+    mouthwashing: {
+      version: "1.0.0", tag: "mouthwashing-v1.0.0", file: "Mouthwashing-ThaiMod-v1.0.0.zip",
+      name: "Mouthwashing",
+      short: "Mouthwashing", adult: false,
+      aliases: ["เมาท์วอชชิง", "เมาท์วอชชิ่ง", "mouth washing", "สยองขวัญ", "horror"],
+      genres: ["สยองขวัญ"],
+      added: "2026-12-18", lines: 1478, gameVer: "", build: "25831026", size: 944555, date: "2026-12-18",
+      store: "https://store.steampowered.com/app/2475490/Mouthwashing/",
+      notice: "",
+    },
     tevi: {
       version: "1.0.0", tag: "tevi-v1.0.0", file: "TEVI-ThaiMod-v1.0.0.zip",
       name: "TEVI (+ DLC: Fauna Arcana)",
@@ -150,7 +160,6 @@ window.SITE = {
   // status: "planned" = วางแผนไว้, "translating" = กำลังแปล, "testing" = กำลังทดสอบ · progress (ไม่บังคับ): ตัวเลข 0–100 จริง · ไม่ใส่วันเสร็จ
   // store = หน้า Steam (กดที่ชื่อเกมแล้วเปิดแท็บใหม่ · เกม 18+ ในหน้าแรกจะพาไปหน้า 18+ แทน)
   queue: [
-    { name: "Mouthwashing", adult: false, status: "testing", store: "https://store.steampowered.com/app/2475490/Mouthwashing/" },
   ],
   donate: {
     accountName: "กษิดิ์เดช ปทุมมาศ",

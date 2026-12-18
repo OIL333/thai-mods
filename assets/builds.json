@@ -134,6 +134,16 @@
         "discount": 50,
         "initial": "฿590"
       }
+    },
+    "mouthwashing": {
+      "appid": 2475490,
+      "build": "25831026",
+      "updated": 1793618579,
+      "price": {
+        "final": "฿192.50",
+        "discount": 30,
+        "initial": "฿275"
+      }
     }
   }
 }

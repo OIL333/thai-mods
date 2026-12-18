@@ -7,6 +7,7 @@
 
 | เกม | สถานะ | ดาวน์โหลด |
 |---|---|---|
+| Mouthwashing | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/mouthwashing-v1.0.0) |
 | Train45 (18+) | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/train45-v1.0.5) |
 | Yohane the Parhelion - NUMAZU in the MIRAGE - | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/yohanuma-v1.0.7) |
 | Love Live! Nijigasaki High School Idol Club TOKIMEKI Roadmap to the Future | พร้อมเล่น | [Releases](https://github.com/OIL333/thai-mods/releases/tag/nijichizu-v1.0.4) |
