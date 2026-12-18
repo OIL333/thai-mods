@@ -372,12 +372,7 @@ html:has(.sample-view[open]) { overflow:hidden; }
 .sample-view img { display:block; width:100%; max-height:calc(94dvh - 125px); object-fit:contain; background:#060813; }
 .support.donate { grid-template-columns:minmax(0,1fr); }
 .qr-card[hidden], .tea-methods { display:none; }
-.tea-game { display:flex; align-items:center; gap:18px; width:min(100%,585px); margin:auto; }
-.tea-game > div { flex:1; min-width:0; }
-.tea-game img { width:82px; height:82px; object-fit:contain; border-radius:13px; }
-.tea-game img.selected { width:33%; height:auto; aspect-ratio:460/215; }
-.tea-game label { display:block; margin-bottom:6px; font:500 1.15rem Mitr,sans-serif; }
-.tea-game select, #teaForm input[type=number], #teaForm textarea {
+#teaForm input[type=number], #teaForm textarea {
   font:inherit; width:100%; min-width:0; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg2); color:var(--text);
 }
 .tea-note { margin:18px auto; border-radius:18px; border:1px solid var(--line); background:var(--card); max-width:892px; }
@@ -404,10 +399,6 @@ html:has(.sample-view[open]) { overflow:hidden; }
   .support.donate { padding:16px; gap:16px; }
 }
 @media(max-width:550px) {
-  .tea-game { gap:10px; }
-  .tea-game label { font-size:.94rem; }
-  .tea-game img.selected { width:28%; }
-  .tea-game select { padding:9px 4px; }
   .tea-amounts { flex-wrap:wrap; }
   #teaForm .tea-amounts input { flex-basis:100%; }
   .tea-links > * { flex:1 0 100%; }

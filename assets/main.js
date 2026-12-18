@@ -475,27 +475,12 @@
     }
   }
 
-  const teaGame = document.getElementById("teaGame");
-  if (teaGame && qrGrid) {
-    const cover = document.getElementById("teaCover");
-    const form = document.getElementById("teaForm");
+  const teaForm = document.getElementById("teaForm");
+  if (teaForm && qrGrid) {
     const amount = document.getElementById("teaAmount");
     const consent = document.getElementById("teaPublic");
     const result = document.getElementById("teaResult");
     const message = document.getElementById("teaText");
-    for (const [id, m] of Object.entries(SITE.mods).sort((a,b) => a[1].short.localeCompare(b[1].short))) {
-      teaGame.add(new Option(m.short + (m.adult ? " (18+)" : ""), id));
-    }
-    const from = new URLSearchParams(location.search).get("game");
-    if (Object.hasOwn(SITE.mods, from)) teaGame.value = from;
-    function chooseGame() {
-      const id = teaGame.value;
-      cover.src = id ? `assets/cover-${id}.jpg` : "assets/logo.svg";
-      cover.classList.toggle("selected", !!id);
-      result.textContent = "";
-    }
-    teaGame.onchange = chooseGame;
-    chooseGame();
     const methods = document.querySelector(".tea-methods");
     const cards = [...qrGrid.children];
     const narrow = matchMedia("(max-width: 940px)");
@@ -514,7 +499,7 @@
     });
     narrow.addEventListener("change", updateMethod);
     updateMethod();
-    const presets = form.querySelectorAll(".tea-amounts button");
+    const presets = teaForm.querySelectorAll(".tea-amounts button");
     function refresh() {
       result.textContent = "";
       amount.required = consent.checked;
@@ -523,12 +508,12 @@
       presets.forEach(btn => btn.setAttribute("aria-pressed", String(+btn.textContent === +amount.value)));
     }
     presets.forEach(btn => btn.onclick = () => { amount.value = btn.textContent; refresh(); });
-    form.oninput = refresh;
+    teaForm.oninput = refresh;
     refresh();
-    form.onsubmit = async e => {
+    teaForm.onsubmit = async e => {
       e.preventDefault();
       const text = [
-        "🍵 " + teaGame.selectedOptions[0].textContent,
+        "🍵 เลี้ยงชาเขียว TripleT Translate",
         amount.value && "ยอดที่โอน " + Number(amount.value).toLocaleString("th-TH", {maximumFractionDigits:2}) + " บาท",
         message.value.trim(),
         consent.checked ? "อนุญาตให้แสดงยอดและข้อความบนเว็บโดยไม่ระบุชื่อ" : "ส่งถึงคนแปลเท่านั้น ไม่อนุญาตให้เผยแพร่"
@@ -763,9 +748,9 @@
       row.className = "sample-links";
       row.innerHTML = '<button type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3 17 6-6 4 4 3-3 5 5"/><circle cx="15" cy="9" r="1"/></svg>ดูตัวอย่าง</button><a><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h14v5a7 7 0 0 1-14 0zM17 10h2a3 3 0 0 1 0 6h-2M7 3v2m5-2v2"/></svg>เลี้ยงชาเขียว</a>';
       row.firstElementChild.setAttribute("aria-label", "ดูตัวอย่าง " + SITE.mods[id].short);
-      row.lastElementChild.setAttribute("aria-label", "เลี้ยงชาเขียวให้ " + SITE.mods[id].short);
+      row.lastElementChild.setAttribute("aria-label", "เลี้ยงชาเขียวคนแปล");
       row.firstElementChild.onclick = () => openPreview(id);
-      row.lastElementChild.href = "donate.html?game=" + encodeURIComponent(id);
+      row.lastElementChild.href = "donate.html";
       side.append(row);
     }
     if (!actions.querySelector(".btn-report")) {
