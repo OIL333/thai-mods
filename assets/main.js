@@ -476,15 +476,21 @@
     const narrow = matchMedia("(max-width: 940px)");
     let active = 0;
     function updateMethod() {
+      methods.style.setProperty("--active", active);
       cards.forEach((card, i) => {
-        card.hidden = narrow.matches && i !== active;
+        card.toggleAttribute("inert", narrow.matches && i !== active);
         methods.children[i].setAttribute("aria-pressed", String(i === active));
       });
     }
     cards.forEach((card, i) => {
       const button = document.createElement("button");
       button.textContent = card.querySelector("b").textContent.replace("ธนาคาร", "").replace("วอลเล็ท", "");
-      button.onclick = () => { active = i; updateMethod(); };
+      button.onclick = () => {
+        if (active === i) return;
+        qrGrid.style.setProperty("--offset", i > active ? "10px" : "-10px");
+        active = i;
+        updateMethod();
+      };
       methods.append(button);
     });
     narrow.addEventListener("change", updateMethod);
@@ -1188,13 +1194,12 @@
 
   // fade-in only for standalone cards on donate/report pages (mod cards render immediately with no scroll gap)
   if (!calm && "IntersectionObserver" in window) {
-    const items = document.querySelectorAll(".support, .form, .qr-card");
+    const items = document.querySelectorAll(".support, .form");
     const io = new IntersectionObserver(entries => {
       for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
     }, { threshold: 0.08, rootMargin: "0px 0px -20px 0px" });
-    items.forEach((el, i) => {
+    items.forEach(el => {
       el.classList.add("reveal");
-      if (el.matches(".qr-card")) el.style.transitionDelay = (i % 6) * 60 + "ms";
       io.observe(el);
     });
   }
