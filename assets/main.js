@@ -297,11 +297,6 @@
         nodes.push(dlEl);
       }
       addSep();
-      const covA = document.createElement("a");
-      covA.href = m.adult ? "covers.html#steam-covers-18" : "covers.html#steam-covers";
-      covA.textContent = "ปก/โลโก้ Steam";
-      nodes.push(covA);
-      addSep();
       const a = document.createElement("a");
       a.href = `${SITE.repo}/releases/tag/${m.tag}`;
       a.target = "_blank"; a.rel = "noopener";
@@ -475,13 +470,8 @@
     }
   }
 
-  const teaForm = document.getElementById("teaForm");
-  if (teaForm && qrGrid) {
-    const amount = document.getElementById("teaAmount");
-    const consent = document.getElementById("teaPublic");
-    const result = document.getElementById("teaResult");
-    const message = document.getElementById("teaText");
-    const methods = document.querySelector(".tea-methods");
+  const methods = document.querySelector(".tea-methods");
+  if (methods && qrGrid) {
     const cards = [...qrGrid.children];
     const narrow = matchMedia("(max-width: 940px)");
     let active = 0;
@@ -499,30 +489,6 @@
     });
     narrow.addEventListener("change", updateMethod);
     updateMethod();
-    const presets = teaForm.querySelectorAll(".tea-amounts button");
-    function refresh() {
-      result.textContent = "";
-      amount.required = consent.checked;
-      amount.placeholder = consent.checked ? "ระบุยอด" : "ไม่บังคับ";
-      message.setCustomValidity(message.value && !message.value.trim() ? "กรุณาเขียนข้อความ" : "");
-      presets.forEach(btn => btn.setAttribute("aria-pressed", String(+btn.textContent === +amount.value)));
-    }
-    presets.forEach(btn => btn.onclick = () => { amount.value = btn.textContent; refresh(); });
-    teaForm.oninput = refresh;
-    refresh();
-    teaForm.onsubmit = async e => {
-      e.preventDefault();
-      const text = [
-        "🍵 เลี้ยงชาเขียว TripleT Translate",
-        amount.value && "ยอดที่โอน " + Number(amount.value).toLocaleString("th-TH", {maximumFractionDigits:2}) + " บาท",
-        message.value.trim(),
-        consent.checked ? "อนุญาตให้แสดงยอดและข้อความบนเว็บโดยไม่ระบุชื่อ" : "ส่งถึงคนแปลเท่านั้น ไม่อนุญาตให้เผยแพร่"
-      ].filter(Boolean).join("\n");
-      try {
-        await copyText(text);
-        result.textContent = "คัดลอกแล้ว เปิดแชตเพจเพื่อวางและกดส่ง" + (consent.checked ? " พร้อมแนบสลิป" : "");
-      } catch { result.textContent = "เลือกข้อความด้านล่างเพื่อคัดลอกเอง\n" + text; }
-    };
     const wall = document.getElementById("teaWall");
     for (const entry of SITE.donate.messages || []) {
       if (!entry.text || !(entry.amount > 0)) continue;
@@ -595,11 +561,7 @@
         if (q.store) it.insertAdjacentHTML("beforeend", '<span class="q-arr" aria-hidden="true">↗</span>');
         list.append(it);
       }
-      const more = document.createElement("a");
-      more.className = "q-more";
-      more.href = "report.html?type=idea";
-      more.innerHTML = 'เสนอเกม<span class="q-long">ที่อยากให้แปล</span> <span aria-hidden="true">→</span>';
-      box.append(label, list, more);
+      box.append(label, list);
       box.hidden = false;
       return;
     }
@@ -613,8 +575,7 @@
       const s = document.createElement("span"); s.className = "q-status " + (q.status || "planned"); s.textContent = LABEL[q.status] || LABEL.planned;
       li.append(n, s); ul.append(li);
     }
-    const a = document.createElement("a"); a.className = "q-more"; a.href = "report.html?type=idea"; a.textContent = "อยากให้แปลเกมไหน เสนอมาได้ →";
-    box.append(head, ul, a);
+    box.append(head, ul);
     box.hidden = false;
   });
 
@@ -692,8 +653,7 @@
   const modCards = modsGrid ? [...modsGrid.querySelectorAll(":scope > article.mod[id]")] : [];
   const isAdultPage = /adult\.html$/i.test(location.pathname);
 
-  // 1. Report + copy-link buttons on every game card
-  const icoFlag = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5m0 0h11l-2 4.5L16 14H5"/></svg>';
+  // 1. Copy-link button on every game card
   const icoLink = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg>';
   const icoCheck = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>';
   function fallbackCopy(text) {
@@ -712,54 +672,11 @@
     }
     return fallbackCopy(text);
   }
-  function openPreview(id) {
-    const modal = document.createElement("dialog");
-    modal.className = "sample-view";
-    modal.setAttribute("aria-label", "ตัวอย่างภาษาไทย " + SITE.mods[id].short);
-    modal.innerHTML = '<div><strong></strong><button type="button" aria-label="ปิดภาพ">✕</button></div><img><div><button type="button">‹ ก่อนหน้า</button><span aria-live="polite"></span><button type="button">ถัดไป ›</button></div>';
-    const [close, prev, next] = modal.querySelectorAll("button");
-    const img = modal.querySelector("img");
-    modal.querySelector("strong").textContent = SITE.mods[id].short;
-    let page = 1;
-    const show = () => {
-      img.src = `assets/previews/${id}-${page}.webp`;
-      img.alt = `ตัวอย่างภาษาไทย ${SITE.mods[id].short} ภาพที่ ${page}`;
-      modal.querySelector("span").textContent = page + " / 2";
-    };
-    prev.onclick = next.onclick = () => { page = 3 - page; show(); };
-    modal.onkeydown = e => {
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft") next.click();
-    };
-    close.onclick = () => modal.close();
-    modal.onclick = e => { if (e.target === modal) modal.close(); };
-    modal.onclose = () => modal.remove();
-    document.body.append(modal);
-    show();
-    modal.showModal();
-  }
   for (const card of modCards) {
     const id = card.id;
     if (!SITE.mods[id]) continue;
     const actions = card.querySelector(".body .actions");
     if (!actions) continue;
-    const side = card.querySelector(".side");
-    if (side) {
-      const row = document.createElement("div");
-      row.className = "sample-links";
-      row.innerHTML = '<button type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3 17 6-6 4 4 3-3 5 5"/><circle cx="15" cy="9" r="1"/></svg>ดูตัวอย่าง</button><a><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h14v5a7 7 0 0 1-14 0zM17 10h2a3 3 0 0 1 0 6h-2M7 3v2m5-2v2"/></svg>เลี้ยงชาเขียว</a>';
-      row.firstElementChild.setAttribute("aria-label", "ดูตัวอย่าง " + SITE.mods[id].short);
-      row.lastElementChild.setAttribute("aria-label", "เลี้ยงชาเขียวคนแปล");
-      row.firstElementChild.onclick = () => openPreview(id);
-      row.lastElementChild.href = "donate.html";
-      side.append(row);
-    }
-    if (!actions.querySelector(".btn-report")) {
-      const a = document.createElement("a");
-      a.className = "btn btn-report";
-      a.href = `report.html?game=${encodeURIComponent(id)}`;
-      a.innerHTML = icoFlag + "แจ้งปัญหา";
-      actions.append(a);
-    }
     if (!actions.querySelector(".btn-link")) {
       const sh = document.createElement("button");
       sh.type = "button";
