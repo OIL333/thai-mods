@@ -477,6 +477,7 @@
     let active = 0;
     function updateMethod() {
       methods.style.setProperty("--active", active);
+      methods.style.setProperty("--pay", cards[active]?.style.getPropertyValue("--pay") || "var(--tea)");
       cards.forEach((card, i) => {
         card.toggleAttribute("inert", narrow.matches && i !== active);
         methods.children[i].setAttribute("aria-pressed", String(i === active));
