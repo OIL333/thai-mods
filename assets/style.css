@@ -447,7 +447,7 @@ footer p { margin: 0; }
 .field > label, .field > .label { font-weight: 700; }
 .field .hint { color: var(--muted); font-size: .88rem; margin: 0; }
 .req { color: var(--accent2); }
-.form input[type="text"], .form select, .form textarea {
+.form input[type="text"], .form select:not(.sr-only), .form textarea {
   width: 100%; font: inherit; color: var(--text); background: var(--bg2); border: 1px solid var(--line);
   border-radius: 12px; padding: 10px 12px;
   transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
