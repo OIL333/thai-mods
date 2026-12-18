@@ -211,6 +211,29 @@ section .lead { color: var(--muted); margin: 0 0 28px; }
 /* ===== mod cards (info + install guide together) ===== */
 .mods { display: grid; gap: 28px; }
 .mod { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; scroll-margin-top: 76px; min-width: 0; }
+.mod:where(:not(.covers)) {
+  --lavender: light-dark(#6238a4, #d2bcff);
+  --mod-copy: light-dark(#354565, #c8d4ec);
+  --mod-meta: light-dark(#495a76, #b9c6df);
+  background: linear-gradient(115deg, light-dark(#edf5ff, #192b48), var(--card) 57%, light-dark(#faf7ff, #1e203f));
+  border-color: light-dark(#c5d2e9, #354568);
+}
+.mod [data-ver] {
+  color: var(--lavender);
+  background: color-mix(in srgb, var(--lavender) 10%, transparent);
+  border-color: color-mix(in srgb, var(--lavender) 44%, transparent);
+}
+.mod .body > ul { color: var(--mod-copy); }
+.mod .body > ul li::marker { color: var(--accent); }
+.mod .body .dl-meta { color: var(--mod-meta); }
+.mod .body [data-open] {
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+}
+.mod .body [data-dl] {
+  background: linear-gradient(105deg, #096cae, #6b47c3 52%, #c01469);
+  box-shadow: 0 3px 14px #8256ed38;
+}
 /* cover shown whole (Steam capsule 460x215), never cropped */
 /* the shorter column (cover + Steam link, or the text) sits in the middle, so a long description leaves no empty corner */
 .mod .top { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); align-items: center; }
@@ -899,7 +922,9 @@ footer p { margin: 0; }
 .mod.mod-flash { animation: modFlash 1.2s ease; }
 
 .btn.btn-link {
-  padding: 10px 15px; font-size: .92rem; color: var(--muted); font-weight: 500;
+  padding: 10px 15px; font-size: .92rem; color: var(--lavender); font-weight: 500;
+  border-color: color-mix(in srgb, var(--lavender) 50%, transparent);
+  background: color-mix(in srgb, var(--lavender) 6%, transparent);
 }
 .mod .actions .btn[data-open]:hover {
   border-color: var(--accent);
@@ -909,7 +934,7 @@ footer p { margin: 0; }
   color: var(--text); border-color: #9d6cf0;
   background: color-mix(in srgb, #9d6cf0 12%, var(--bg2));
 }
-.btn.btn-link:hover .ico { stroke: #9d6cf0; }
+.btn.btn-link:hover .ico { stroke: var(--lavender); }
 .btn.btn-link.copied, .btn.btn-link.copied:hover {
   color: var(--ok); border-color: color-mix(in srgb, var(--ok) 60%, transparent);
   background: color-mix(in srgb, var(--ok) 12%, var(--bg2));
