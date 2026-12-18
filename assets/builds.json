@@ -1,12 +1,14 @@
 {
-  "checkedAt": "2026-12-14T14:02:17Z",
+  "checkedAt": "2026-12-18T05:20:58Z",
   "games": {
     "yohanuma": {
       "appid": 2459750,
       "build": "19806702",
       "updated": 1759971901,
       "price": {
-        "final": "฿590"
+        "final": "฿147.50",
+        "discount": 75,
+        "initial": "฿590"
       }
     },
     "train45": {
@@ -14,7 +16,9 @@
       "build": "25227748",
       "updated": 1789394065,
       "price": {
-        "final": "฿225"
+        "final": "฿202.50",
+        "discount": 10,
+        "initial": "฿225"
       }
     },
     "nijichizu": {
@@ -48,7 +52,9 @@
       "build": "17563646",
       "updated": 1740899230,
       "price": {
-        "final": "฿155"
+        "final": "฿139.50",
+        "discount": 10,
+        "initial": "฿155"
       }
     },
     "va11halla": {
@@ -56,7 +62,9 @@
       "build": "2446240",
       "updated": 1516237667,
       "price": {
-        "final": "฿239"
+        "final": "฿160.13",
+        "discount": 33,
+        "initial": "฿239"
       }
     },
     "kindredspirits": {
@@ -64,7 +72,9 @@
       "build": "21915600",
       "updated": 1772081648,
       "price": {
-        "final": "฿639"
+        "final": "฿319.50",
+        "discount": 50,
+        "initial": "฿639"
       }
     },
     "summerpocketsrb": {
@@ -82,7 +92,9 @@
       "build": "22215268",
       "updated": 1772725819,
       "price": {
-        "final": "฿400"
+        "final": "฿200",
+        "discount": 50,
+        "initial": "฿400"
       }
     },
     "undusted": {
@@ -108,7 +120,9 @@
       "build": "20063597",
       "updated": 1758526889,
       "price": {
-        "final": "฿400"
+        "final": "฿160",
+        "discount": 60,
+        "initial": "฿400"
       }
     },
     "tevi": {
@@ -116,7 +130,9 @@
       "build": "26941669",
       "updated": 1795679054,
       "price": {
-        "final": "฿590"
+        "final": "฿295",
+        "discount": 50,
+        "initial": "฿590"
       }
     }
   }
