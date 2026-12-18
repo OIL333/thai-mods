@@ -353,6 +353,65 @@ code { background: var(--bg2); border: 1px solid var(--line); border-radius: 6px
 .qr-act:hover { transform: translateY(-1px); filter: saturate(1.15); }
 .qr-act .ico { width: 1.05em; height: 1.05em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .donate-note { margin-top: 16px; text-align: center; }
+.sample-links, .tea-links, .tea-amounts, .tea-methods { display:flex; gap:8px; }
+.sample-links > *, .sample-view button, .tea-methods button, .tea-amounts button {
+  display:flex; align-items:center; justify-content:center; gap:7px; flex:1;
+  background:var(--bg2); border:1px solid var(--line); color:var(--text);
+  border-radius:12px; min-height:42px; padding:6px; cursor:pointer;
+  line-height:1.25; font-family:inherit; font-size:.92rem; font-weight:600; text-decoration:none;
+}
+.sample-links .ico { width:18px; height:18px; stroke:currentColor; stroke-width:1.9; fill:none; stroke-linecap:round; }
+.sample-links a { color:var(--tea); }
+.sample-links button { color:var(--accent); }
+.sample-links > *:hover, .sample-view button:hover, .tea-methods button:hover, .tea-amounts button:hover { border-color:currentColor; }
+.sample-view { padding:0; width:min(96vw,1200px); max-width:96vw; max-height:96dvh; background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:18px; }
+.sample-view::backdrop { background:#030614e0; }
+html:has(.sample-view[open]) { overflow:hidden; }
+.sample-view > div { display:flex; gap:12px; align-items:center; justify-content:space-between; padding:8px 14px; }
+.sample-view button { flex:none; padding:8px 14px; }
+.sample-view img { display:block; width:100%; max-height:calc(94dvh - 125px); object-fit:contain; background:#060813; }
+.support.donate { grid-template-columns:minmax(0,1fr); }
+.qr-card[hidden], .tea-methods { display:none; }
+.tea-game { display:flex; align-items:center; gap:18px; width:min(100%,585px); margin:auto; }
+.tea-game > div { flex:1; min-width:0; }
+.tea-game img { width:82px; height:82px; object-fit:contain; border-radius:13px; }
+.tea-game img.selected { width:33%; height:auto; aspect-ratio:460/215; }
+.tea-game label { display:block; margin-bottom:6px; font:500 1.15rem Mitr,sans-serif; }
+.tea-game select, #teaForm input[type=number], #teaForm textarea {
+  font:inherit; width:100%; min-width:0; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg2); color:var(--text);
+}
+.tea-note { margin:18px auto; border-radius:18px; border:1px solid var(--line); background:var(--card); max-width:892px; }
+.tea-note summary { cursor:pointer; font-weight:600; padding:16px 22px; }
+.tea-note summary span { margin-left:8px; color:var(--muted); font-size:.86rem; }
+#teaForm { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; padding:0 22px 22px; }
+#teaForm textarea { resize:vertical; }
+#teaForm output { color:var(--tea); white-space:pre-wrap; overflow-wrap:anywhere; }
+#teaForm output:empty { display:none; }
+.tea-consent input { width:18px; height:18px; vertical-align:middle; accent-color:var(--tea); }
+.tea-amounts button { flex:1 0 42px; }
+#teaForm .tea-amounts input { flex:2 1 110px; }
+.tea-links { flex-wrap:wrap; }
+.tea-links .btn { justify-content:center; }
+.tea-consent { display:flex; align-items:flex-start; gap:8px; }
+.tea-consent input { flex:none; margin:3px 0 0; }
+.tea-methods [aria-pressed=true], .tea-amounts [aria-pressed=true] { color:var(--tea); border-color:currentColor; background:color-mix(in srgb,var(--tea) 12%,var(--bg2)); }
+#teaWall > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:14px; }
+#teaWall blockquote { margin:0; padding:20px; border:1px solid var(--line); border-radius:18px; background:var(--card); overflow-wrap:anywhere; }
+#teaWall b { display:block; font-size:1.5rem; color:var(--tea); }
+@media(max-width:940px) {
+  .tea-methods { display:flex; width:min(100%,490px); margin:auto; }
+  .tea-methods button { padding:5px 2px; }
+  .support.donate { padding:16px; gap:16px; }
+}
+@media(max-width:550px) {
+  .tea-game { gap:10px; }
+  .tea-game label { font-size:.94rem; }
+  .tea-game img.selected { width:28%; }
+  .tea-game select { padding:9px 4px; }
+  .tea-amounts { flex-wrap:wrap; }
+  #teaForm .tea-amounts input { flex-basis:100%; }
+  .tea-links > * { flex:1 0 100%; }
+}
 
 /* FAQ: click a question to open it */
 .faq { display: grid; gap: 10px; }
