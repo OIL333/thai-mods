@@ -793,7 +793,7 @@ footer p { margin: 0; }
   display: grid; gap: 6px; padding: 6px; border-radius: 14px; text-decoration: none; color: var(--text);
   background: var(--card); border: 1px solid var(--line); transition: transform .2s, border-color .2s, box-shadow .2s, opacity .2s;
 }
-.quick-item.dim { opacity: .35; }
+.quick-strip[hidden], .quick-item[hidden] { display: none; }
 .quick-item.row-extra, .cover-pick.row-extra { display: none; }
 .row-more { align-self: center; justify-self: center; display: block; margin: 12px auto 0; padding: 6px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--accent); font: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; }
 .mod-tools .row-more { margin-top: -4px; }
@@ -811,7 +811,6 @@ footer p { margin: 0; }
 .fade-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
 .fade-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px); mask-image: linear-gradient(90deg, transparent, #000 36px); }
 .fade-l.fade-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
-.quick-item.dim:hover { opacity: 1; }
 .quick-item:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 10px 22px var(--sh-sm); }
 .quick-item .q-art { display: block; border-radius: 9px; overflow: hidden; aspect-ratio: 920 / 430; background: var(--bg2); }
 .quick-item .q-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -1185,6 +1184,11 @@ picture.wp { display: contents; }
   pointer-events: none; transition: opacity .12s ease;
 }
 .ba-stage.loading .ba-img { opacity: .65; }
+/* Match the eye outline at y=46..353 on the 300x450 comparison, without moving the slider. */
+.ba-after[src*="steamcover-mouthwashing."] {
+  top: 2.45%; height: 98.4%; object-fit: fill; box-shadow: 0 -24px #000;
+}
+.ba-mouthwashing-title { top:-1.2%; clip-path:inset(80% 0 0); }
 .ba-before { clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0); will-change: clip-path; }
 .ba-tag {
   position: absolute; top: 10px; z-index: 2; padding: 3px 9px; border-radius: 999px;

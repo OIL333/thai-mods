@@ -744,15 +744,6 @@
       a.append(art, nm);
       a.addEventListener("click", e => {
         e.preventDefault();
-        // Clear search if the target card is hidden
-        if (card.classList.contains("mod-hidden")) {
-          input.value = "";
-          if (activeGenre) {
-            activeGenre = "";
-            for (const gb of genreBtns) gb.setAttribute("aria-pressed", String(gb.dataset.genre === ""));
-          }
-          filter("");
-        }
         card.classList.add("in");
         card.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
         card.classList.remove("mod-flash");
@@ -889,7 +880,7 @@
       if (calm || !Element.prototype.animate) { mutate(); return; }
       const before = new Map();
       for (const el of els) {
-        if (!el || el.classList.contains("mod-hidden")) continue;
+        if (!el || el.hidden || el.classList.contains("mod-hidden")) continue;
         before.set(el, el.getBoundingClientRect());
       }
       mutate();
@@ -921,6 +912,7 @@
           modsGrid.append(it.card);
           if (it.chip) strip.append(it.chip);
         }
+        strip.dispatchEvent(new Event("tileschange"));
       });
     }
     btnLatest.addEventListener("click", () => applySort("latest"));
@@ -949,14 +941,14 @@
     tools.after(emptyBox);
 
     const norm = s => (s || "").toLowerCase().replace(/\s+/g, " ").trim();
-    const index = modCards.map(card => {
+    const index = origOrder.map(({card, chip}) => {
       const m = SITE.mods[card.id] || {};
       const hay = norm([
         card.id, m.name, m.short, ...(m.aliases || []), ...(m.genres || []),
         card.querySelector("h3") ? card.querySelector("h3").textContent : "",
         card.querySelector("ul") ? card.querySelector("ul").textContent : ""
       ].join(" "));
-      return { card, hay, genres: m.genres || [] };
+      return { card, chip, hay, genres: m.genres || [] };
     });
 
     const otherMods = Object.entries(SITE.mods)
@@ -985,17 +977,19 @@
         const hitG = !activeGenre || item.genres.includes(activeGenre);
         const hit = hitQ && hitG;
         item.card.classList.toggle("mod-hidden", !hit);
-        const chip = strip.querySelector(`a[href="#${item.card.id}"]`);
-        if (chip) chip.classList.toggle("dim", Boolean(filtering && !hit));
+        if (item.chip) item.chip.hidden = !hit;
         if (hit) {
           item.card.classList.add("in");
           shown++;
         }
       }
+      strip.hidden = shown === 0;
+      strip.dispatchEvent(new Event("tileschange"));
       if (useAnim) {
         for (const item of index) {
           const card = item.card;
           if (card.classList.contains("mod-hidden")) continue;
+          if (item.chip && !item.chip.classList.contains("row-extra")) animateResult(item.chip, 0, 6);
           if (wasHidden.get(card)) {
             animateResult(card, 0, 10);
           } else if (before.has(card)) {
@@ -1246,7 +1240,7 @@
   if (!rows.length) return;
   const sideways = el => /auto|scroll/.test(getComputedStyle(el).overflowX);
   for (const row of rows) {
-    const items = () => [...row.children];
+    const items = () => [...row.children].filter(el => !el.hidden);
     const more = document.createElement("button");
     more.type = "button";
     more.className = "row-more";
@@ -1323,6 +1317,10 @@
         }, 170);
       }
     });
+    row.addEventListener("tileschange", () => {
+      row.scrollLeft = 0;
+      layout();
+    });
     row.addEventListener("scroll", () => {
       edges();
       if (!swiped && row.scrollLeft > 20) { swiped = true; hint.classList.add("gone"); }
@@ -1342,6 +1340,7 @@
   const range = card.querySelector(".ba-range");
   const imgAfter = card.querySelector(".ba-after");
   const imgBefore = card.querySelector(".ba-before");
+  let titleLayer;
   const titleEl = card.querySelector(".ba-title");
   const dlBtn = card.querySelector(".ba-dl");
   const picksEl = card.querySelector(".ba-picks");
@@ -1409,7 +1408,7 @@
     if (calm || !Element.prototype.animate) return;
     anims.forEach(a => a.cancel());
     anims = [
-      ...[imgAfter, imgBefore].map(im => im.animate(
+      ...[imgAfter, imgBefore, titleLayer].filter(Boolean).map(im => im.animate(
         [{ opacity: 0, transform: "translateY(10px) scale(.975)" }, { opacity: 1, transform: "translateY(0) scale(1)" }],
         { duration: 320, easing: "cubic-bezier(.22,1,.36,1)" }
       )),
@@ -1439,6 +1438,16 @@
       dlBtn.href = it.href;
       titleEl.textContent = it.name;
       imgAfter.src = thUrl;
+      titleLayer?.remove();
+      titleLayer = null;
+      if (it.id === "mouthwashing") {
+        // The title has a different baseline offset from the eye artwork.
+        titleLayer = new Image();
+        titleLayer.className = "ba-img ba-mouthwashing-title";
+        titleLayer.alt = "";
+        titleLayer.src = thUrl;
+        imgBefore.before(titleLayer);
+      }
       imgAfter.setAttribute("data-loaded", thUrl);
       imgAfter.alt = `ปก ${it.name} ภาษาไทย`;
       imgBefore.src = enUrl;
