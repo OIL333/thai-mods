@@ -6,6 +6,8 @@
 
 [เลือกม็อด](https://oil333.github.io/thai-mods/) · [ปกและโลโก้ Steam](https://oil333.github.io/thai-mods/covers.html) · [แจ้งปัญหา](https://oil333.github.io/thai-mods/report.html) · [Facebook](https://www.facebook.com/TripleT.Translate/) · [เลี้ยงชาเขียว](https://oil333.github.io/thai-mods/donate.html)
 
+[วิธีใช้และดาวน์โหลดตัวติดตั้ง Windows 64 บิต รุ่นทดลอง](https://github.com/OIL333/thai-mods/releases/tag/installer-v1.0.0-beta.1)
+
 ## เกมทั่วไป
 
 | เกมและวิธีติดตั้ง | เวอร์ชันและไฟล์แจก |
@@ -15,8 +17,8 @@
 | [Helltaker](https://oil333.github.io/thai-mods/#helltaker) | [v1.0.1](https://github.com/OIL333/thai-mods/releases/tag/helltaker-v1.0.1) |
 | [Undusted: Letters from the Past](https://oil333.github.io/thai-mods/#undusted) | [v1.0.1](https://github.com/OIL333/thai-mods/releases/tag/undusted-v1.0.1) |
 | [Lil Gator Game (+ DLC: In the Dark)](https://oil333.github.io/thai-mods/#lilgatorgame) | [v1.0.2](https://github.com/OIL333/thai-mods/releases/tag/lilgatorgame-v1.0.2) |
-| [Summer Pockets REFLECTION BLUE](https://oil333.github.io/thai-mods/#summerpocketsrb) | [v1.0.0](https://github.com/OIL333/thai-mods/releases/tag/summerpocketsrb-v1.0.0) |
-| [VA-11 Hall-A: Cyberpunk Bartender Action](https://oil333.github.io/thai-mods/#va11halla) | [v1.0.0](https://github.com/OIL333/thai-mods/releases/tag/va11halla-v1.0.0) |
+| [Summer Pockets REFLECTION BLUE](https://oil333.github.io/thai-mods/#summerpocketsrb) | [v1.0.1](https://github.com/OIL333/thai-mods/releases/tag/summerpocketsrb-v1.0.1) |
+| [VA-11 Hall-A: Cyberpunk Bartender Action](https://oil333.github.io/thai-mods/#va11halla) | [v1.0.1](https://github.com/OIL333/thai-mods/releases/tag/va11halla-v1.0.1) |
 | [I Just Want to be Single!! - Season One](https://oil333.github.io/thai-mods/#ijwtbs) | [v1.0.0](https://github.com/OIL333/thai-mods/releases/tag/ijwtbs-v1.0.0) |
 | [Aeruta](https://oil333.github.io/thai-mods/#aeruta) | [v1.1.1](https://github.com/OIL333/thai-mods/releases/tag/aeruta-v1.1.1) |
 | [Love Live! Nijigasaki High School Idol Club TOKIMEKI Roadmap to the Future](https://oil333.github.io/thai-mods/#nijichizu) | [v1.0.4](https://github.com/OIL333/thai-mods/releases/tag/nijichizu-v1.0.4) |
