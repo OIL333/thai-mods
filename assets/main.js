@@ -1,6 +1,6 @@
 /* Shared page behaviour (index.html, donate.html, report.html). Links and data come from config.js. */
 (function () {
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const icoSteam = '<svg class="st-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.98 0a12 12 0 0 0-11.9 10.67l6.43 2.66a3.4 3.4 0 0 1 1.92-.59l2.86-4.14v-.06a4.54 4.54 0 1 1 4.54 4.54h-.1l-4.08 2.91c0 .05.01.1.01.15a3.41 3.41 0 0 1-6.75.67L.29 14.9A12 12 0 1 0 11.98 0zm-4.4 18.25-1.47-.61a2.55 2.55 0 0 0 4.68.18 2.56 2.56 0 0 0-1.37-3.35 2.5 2.5 0 0 0-1.35-.16l1.52.63a1.88 1.88 0 1 1-1.45 3.47l-.56-.16zm8.25-6.71a3.03 3.03 0 1 0 0-6.06 3.03 3.03 0 0 0 0 6.06zm0-5.3a2.27 2.27 0 1 1 0 4.54 2.27 2.27 0 0 1 0-4.54z"/></svg>';
   for (const [id, m] of Object.entries(SITE.mods)) {
     document.querySelectorAll(`[data-dl="${id}"]`).forEach(a => a.href = `${SITE.repo}/releases/download/${m.tag}/${m.file}`);
@@ -8,6 +8,30 @@
     document.querySelectorAll(`[data-store="${id}"]`).forEach(a => {
       if (m.store) { a.href = m.store; a.innerHTML = `${icoSteam}<span>ดูเกมนี้บน Steam</span> ↗`; }
       else a.remove();
+    });
+  }
+  const downloads = document.querySelectorAll(".mod [data-dl]");
+  if (downloads.length) {
+    const status = document.createElement("div");
+    status.className = "download-status";
+    status.setAttribute("role", "status");
+    document.body.append(status);
+    let timeout;
+    downloads.forEach(link => {
+      link.addEventListener("click", () => {
+        clearTimeout(timeout);
+        status.textContent = "กำลังเปิดลิงก์ดาวน์โหลด…";
+        timeout = setTimeout(() => { status.textContent = ""; }, 2000);
+      });
+      const guide = document.getElementById("guide-" + link.dataset.dl);
+      if (!guide) return;
+      const help = document.createElement("p");
+      help.className = "guide-help";
+      const report = document.createElement("a");
+      report.href = "report.html?game=" + encodeURIComponent(link.dataset.dl);
+      report.textContent = "แจ้งปัญหาเกมนี้";
+      help.append("ติดตั้งแล้วมีปัญหา? ", report);
+      guide.append(help);
     });
   }
   // optional warning on a game card (config.js notice, e.g. the game updated and the mod doesn't work with it yet)
@@ -743,12 +767,14 @@
       nm.textContent = m.short || (card.querySelector("h3") ? card.querySelector("h3").textContent : id);
       a.append(art, nm);
       a.addEventListener("click", e => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
         card.classList.add("in");
-        card.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
-        card.classList.remove("mod-flash");
-        void card.offsetWidth;
-        card.classList.add("mod-flash");
+        card.tabIndex = -1;
+        card.focus({ preventScroll: true });
+        history.replaceState(history.state, "", "#" + id);
+        card.scrollIntoView({ behavior: motion.matches ? "instant" : "smooth", block: "start" });
+        if (!motion.matches) handleHash(false);
       });
       strip.append(a);
     }
@@ -765,8 +791,8 @@
     input.autocomplete = "off";
     input.setAttribute("aria-label", "ค้นหาเกม");
     input.placeholder = isAdultPage
-      ? "ค้นหาเกม 18+... (เช่น วิญญาณ, วีเลิฟเวอร์, ขบวนที่ 45)"
-      : "ค้นหาเกม... (เช่น อันดัสเต็ด, เกเตอร์, ซัมเมอร์, va11)";
+      ? "ค้นหาเกม 18+ เช่น ขบวนที่ 45"
+      : "ค้นหาเกม เช่น เกเตอร์, va11";
     const clr = document.createElement("button");
     clr.type = "button";
     clr.className = "search-clear";
@@ -873,11 +899,11 @@
       const y = Math.sign(dy) * Math.min(10, Math.abs(dy));
       el.animate(
         [{ transform: `translate(${x}px, ${y}px)`, opacity: 0.65 }, { transform: "none", opacity: 1 }],
-        { duration: 300, easing: "ease-in-out" }
+        { duration: 200, easing: "ease-out" }
       );
     }
     function flipAnimate(els, mutate) {
-      if (calm || !Element.prototype.animate) { mutate(); return; }
+      if (motion.matches || !Element.prototype.animate) { mutate(); return; }
       const before = new Map();
       for (const el of els) {
         if (!el || el.hidden || el.classList.contains("mod-hidden")) continue;
@@ -895,7 +921,7 @@
       if (mode === curSort && !force) return;
       curSort = mode;
       for (const [k, b] of Object.entries(sortBtns)) b.setAttribute("aria-pressed", String(k === mode));
-      syncPill(sortBtns[mode], calm || Boolean(force));
+      syncPill(sortBtns[mode], motion.matches || Boolean(force));
       const ordered = mode === "az"
         ? [...origOrder].sort((a, b) => a.key.localeCompare(b.key, "en"))
         : mode === "updated"
@@ -928,8 +954,9 @@
       else if (curSort === "popular") applySort("popular", true);
     };
 
-    tools.append(strip, sRow);
+    tools.append(sRow);
     if (genreBar) tools.append(genreBar);
+    tools.append(strip);
 
     modsGrid.before(tools);
 
@@ -958,11 +985,13 @@
         hay: norm([id, m.name, m.short, ...(m.aliases || [])].join(" "))
       }));
 
+    let searchFrame;
     function filter(raw) {
+      cancelAnimationFrame(searchFrame);
       const q = norm(raw);
       clr.classList.toggle("show", Boolean(q));
       clr.tabIndex = q ? 0 : -1;
-      const useAnim = !calm && !!Element.prototype.animate;
+      const useAnim = !motion.matches && !!Element.prototype.animate;
       const before = new Map();
       const wasHidden = new Map();
       for (const item of index) {
@@ -989,7 +1018,7 @@
         for (const item of index) {
           const card = item.card;
           if (card.classList.contains("mod-hidden")) continue;
-          if (item.chip && !item.chip.classList.contains("row-extra")) animateResult(item.chip, 0, 6);
+          if (wasHidden.get(card) && item.chip && !item.chip.classList.contains("row-extra")) animateResult(item.chip, 0, 6);
           if (wasHidden.get(card)) {
             animateResult(card, 0, 10);
           } else if (before.has(card)) {
@@ -1054,7 +1083,12 @@
       }
     }
 
-    input.addEventListener("input", () => filter(input.value));
+    function scheduleSearch(event) {
+      cancelAnimationFrame(searchFrame);
+      if (!event.isComposing) searchFrame = requestAnimationFrame(() => filter(input.value));
+    }
+    input.addEventListener("input", scheduleSearch);
+    input.addEventListener("compositionend", scheduleSearch);
     clr.addEventListener("click", () => { input.value = ""; filter(""); input.focus(); });
     input.addEventListener("keydown", e => {
       if (e.key === "Escape") {
@@ -1067,7 +1101,7 @@
       const t = e.target;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       e.preventDefault();
-      input.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+      input.scrollIntoView({ behavior: motion.matches ? "instant" : "smooth", block: "center" });
       input.focus();
     });
   }
@@ -1079,7 +1113,7 @@
   toTop.setAttribute("aria-label", "กลับขึ้นด้านบน");
   toTop.title = "กลับขึ้นด้านบน";
   toTop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>';
-  toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }));
+  toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: motion.matches ? "instant" : "smooth" }));
   document.body.append(toTop);
   // 4. Floating Messenger contact button (glides smoothly above back-to-top when scrolling)
   const msgFab = document.createElement("a");
@@ -1109,7 +1143,7 @@
   };
   function setDetails(d, open, done) {
     syncButtons(d, open);
-    if (calm || !d.animate) { d.open = open; d.classList.remove("closing"); if (done) done(); return; }
+    if (motion.matches || !d.animate) { d._anim?.cancel(); (d._fades || []).forEach(f => f.cancel()); d.style.overflow = ""; d.open = open; d.classList.remove("closing"); if (done) done(); return; }
     const from = d.getBoundingClientRect().height;
     if (d._anim) d._anim.cancel();
     d.classList.remove("closing");
@@ -1118,12 +1152,12 @@
     d.open = true;                                   // keep the content visible while it slides
     if (!open) d.classList.add("closing");
     d.style.overflow = "hidden";
-    const opts = { duration: 340, easing: "cubic-bezier(.2,.7,.2,1)", fill: "forwards" };
+    const opts = { duration: 240, easing: "cubic-bezier(.2,.7,.2,1)", fill: "forwards" };
     (d._fades || []).forEach(f => f.cancel());
     const a = d.animate({ height: [from + "px", to + "px"] }, opts);
     d._fades = [...d.querySelectorAll(":scope > :not(summary)")].map(el => el.animate(
       open ? { opacity: [0, 1], transform: ["translateY(-8px)", "none"] } : { opacity: [1, 0], transform: ["none", "translateY(-8px)"] },
-      { ...opts, duration: open ? 380 : 220 }));
+      { ...opts, duration: open ? 210 : 150 }));
     d._anim = a;
     a.onfinish = () => {
       d._anim = null; d.style.overflow = "";
@@ -1143,7 +1177,7 @@
     btn.setAttribute("aria-expanded", String(d.open));
     btn.addEventListener("click", () => {
       const open = !isOpen(d);
-      setDetails(d, open, open ? () => d.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "nearest" }) : null);
+      setDetails(d, open, open ? () => d.scrollIntoView({ behavior: motion.matches ? "instant" : "smooth", block: "nearest" }) : null);
     });
   });
 
@@ -1154,7 +1188,7 @@
     new IntersectionObserver(([e]) => heroEl.classList.toggle("hero-off", !e.isIntersecting)).observe(heroEl);
   }
   const glyphBox = document.querySelector(".glyphs");
-  if (glyphBox && !calm) {
+  if (glyphBox && !motion.matches) {
     const chars = "กขคทนภษไ๑あカ文한글ATÉ".split("");
     const n = innerWidth < 640 ? 10 : 18;
     for (let i = 0; i < n; i++) {
@@ -1175,7 +1209,7 @@
 
   // count-up numbers in the hero stats
   const counters = document.querySelectorAll("[data-count]");
-  if (!calm) counters.forEach(el => {
+  if (!motion.matches) counters.forEach(el => {
     const end = +el.dataset.count, plus = el.dataset.plus ? "+" : "", t0 = performance.now() + 500, len = 1400;
     const fmt = v => v.toLocaleString("en-US") + plus;
     el.textContent = fmt(0);
@@ -1188,7 +1222,7 @@
   });
 
   // fade-in only for standalone cards on donate/report pages (mod cards render immediately with no scroll gap)
-  if (!calm && "IntersectionObserver" in window) {
+  if (!motion.matches && "IntersectionObserver" in window) {
     const items = document.querySelectorAll(".support, .form");
     const io = new IntersectionObserver(entries => {
       for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
@@ -1214,7 +1248,7 @@
       (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
     const next = cur === "light" ? "dark" : "light";
     const swap = () => { apply(next); try { localStorage.setItem("theme", next); } catch (e) {} };
-    if (calm || !document.body.animate) return swap();
+    if (motion.matches || !document.body.animate) return swap();
     switching = true;
     const veil = document.createElement("div");
     veil.className = "theme-veil";
@@ -1222,11 +1256,11 @@
     document.body.append(veil);
     const ease = "cubic-bezier(.4,0,.2,1)";
     btn.querySelectorAll("svg").forEach(s => s.animate(
-      { transform: ["rotate(-90deg) scale(.6)", "none"], opacity: [0, 1] }, { duration: 560, easing: ease }));
-    veil.animate({ opacity: [0, 1] }, { duration: 220, easing: ease, fill: "forwards" }).finished.then(() => {
+      { transform: ["rotate(-90deg) scale(.6)", "none"], opacity: [0, 1] }, { duration: 280, easing: ease }));
+    veil.animate({ opacity: [0, 1] }, { duration: 120, easing: ease, fill: "forwards" }).finished.then(() => {
       swap();
       requestAnimationFrame(() => requestAnimationFrame(() =>
-        veil.animate({ opacity: [1, 0] }, { duration: 340, easing: ease, fill: "forwards" }).finished
+        veil.animate({ opacity: [1, 0] }, { duration: 160, easing: ease, fill: "forwards" }).finished
           .then(() => { veil.remove(); switching = false; })));
     });
   };
@@ -1280,18 +1314,18 @@
     }
     // animate the reveal / collapse (the extra tiles used to pop in and out with no motion).
     // State changes run on timers, never on animation promises: a hidden tab may not play animations at all.
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const ease = "cubic-bezier(.22,1,.36,1)";
     let busy = false;
     function grow(h0) {
       const h1 = row.offsetHeight;
       if (Math.abs(h0 - h1) < 2) return;
       row.style.overflow = "hidden";
-      row.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: 340, easing: ease });
+      row.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: 240, easing: ease });
       setTimeout(() => { row.style.overflow = ""; }, 360);
     }
     more.addEventListener("click", () => {
-      if (calm || !Element.prototype.animate) { open = !open; layout(); return; }
+      if (motion.matches || !Element.prototype.animate) { open = !open; layout(); return; }
       if (busy) return;
       busy = true;
       const h0 = row.offsetHeight;
@@ -1300,7 +1334,7 @@
         open = true; layout();
         hidden.forEach((el, i) => el.animate(
           [{ opacity: 0, transform: "translateY(14px) scale(.96)" }, { opacity: 1, transform: "none" }],
-          { duration: 360, delay: 40 + i * 45, easing: ease, fill: "backwards" }));
+          { duration: 220, delay: Math.min(100, i * 20), easing: ease, fill: "backwards" }));
         grow(h0);
         setTimeout(() => { busy = false; }, 360);
       } else {
@@ -1333,7 +1367,7 @@
 
 /* Before / After cover comparison slider on covers.html (all 14 games, preloaded & flicker-free) */
 (function () {
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; // own copy: this IIFE cannot see the one at the top
+  const motion = matchMedia("(prefers-reduced-motion: reduce)"); // own copy: this IIFE cannot see the one at the top
   const card = document.querySelector("[data-cover-compare]");
   if (!card) return;
   const stage = card.querySelector(".ba-stage");
@@ -1405,12 +1439,12 @@
   const btns = [];
   let anims = [];
   const animateSwap = () => {
-    if (calm || !Element.prototype.animate) return;
+    if (motion.matches || !Element.prototype.animate) return;
     anims.forEach(a => a.cancel());
     anims = [
       ...[imgAfter, imgBefore, titleLayer].filter(Boolean).map(im => im.animate(
         [{ opacity: 0, transform: "translateY(10px) scale(.975)" }, { opacity: 1, transform: "translateY(0) scale(1)" }],
-        { duration: 320, easing: "cubic-bezier(.22,1,.36,1)" }
+        { duration: 220, easing: "cubic-bezier(.22,1,.36,1)" }
       )),
       titleEl.animate(
         [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
