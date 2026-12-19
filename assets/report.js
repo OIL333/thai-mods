@@ -111,12 +111,24 @@
   }
 
   const modeBar = form.querySelector(".mode");
+  const contact = $("contact");
+  const tabs = {
+    bug: { pending: false, contact: contact.value, status: [""] },
+    idea: { pending: false, contact: "", status: [""] },
+  };
+  function renderStatus() {
+    const tab = tabs[mode];
+    sendBtn.disabled = contact.disabled = tab.pending;
+    show(...tab.status);
+  }
   function setMode(m) {
+    tabs[mode].contact = contact.value;
     mode = m;
+    contact.value = tabs[m].contact;
     if (modeBar) modeBar.dataset.active = m;
     form.querySelectorAll(".mode button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.mode === m)));
     form.querySelectorAll(".mode-fields").forEach(f => { f.hidden = f.dataset.for !== m; });
-    show("");
+    renderStatus();
   }
   if (modeBar) modeBar.dataset.active = mode;
   form.querySelectorAll(".mode button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
@@ -161,7 +173,7 @@
     };
   }
   const asMarkdown = r => r.fields.filter(([k]) => k !== "ติดต่อกลับ").map(([k, v]) => `**${k}:** ${v}`).join("\n\n")
-    + (mode === "bug" ? "\n\n_(แนบรูปได้โดยลากรูปมาวางในช่องนี้)_" : "");
+    + (r.mode === "bug" ? "\n\n_(แนบรูปได้โดยลากรูปมาวางในช่องนี้)_" : "");
 
   function check() {
     if (mode === "idea") {
@@ -190,18 +202,30 @@
 
   form.addEventListener("submit", async e => {
     e.preventDefault();
+    const submitted = mode;
+    const tab = tabs[submitted];
+    if (tab.pending) return;
+    const panel = form.querySelector(`.mode-fields[data-for="${submitted}"]`);
     const bad = check();
     if (bad) {
-      show(bad.text, true);
-      if (bad.el) { bad.el.focus(); bad.el.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      tab.status = [bad.text, true];
+      renderStatus();
+      if (bad.el) {
+        bad.el.focus({ preventScroll: true });
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        bad.el.scrollIntoView({ behavior: reduce ? "instant" : "smooth", block: "center" });
+      }
       return;
     }
-    const r = report();
+    const r = { ...report(), mode: submitted };
     if (!key) {
       window.open(githubUrl(r), "_blank", "noopener");
-      return show("เปิดหน้า GitHub ให้แล้ว กด Submit new issue เพื่อส่ง");
+      tab.status = ["เปิดหน้า GitHub ให้แล้ว กด Submit new issue เพื่อส่ง"];
+      return renderStatus();
     }
-    sendBtn.disabled = true; show("กำลังส่ง...");
+    panel.inert = tab.pending = true;
+    tab.status = ["กำลังส่ง..."];
+    renderStatus();
     try {
       const body = { access_key: key, subject: `TripleT: ${r.title}`, from_name: `TripleT Translate - ${r.kind}`,
                      botcheck: $("botcheck").checked };
@@ -211,13 +235,19 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) throw new Error(data.message || res.status);
-      const keepMode = mode;
-      form.reset(); syncGameUI(); setMode(keepMode);
-      show(keepMode === "idea" ? "ส่งแล้ว ขอบคุณสำหรับไอเดียนะ 💚" : "ส่งแล้ว ขอบคุณมาก ๆ ที่ช่วยแจ้งนะ 🙏");
+      for (const field of panel.querySelectorAll("input, textarea, select")) {
+        if (field.type === "radio") field.checked = false;
+        else field.value = "";
+      }
+      if (submitted === "bug") syncGameUI();
+      tab.contact = "";
+      if (mode === submitted) contact.value = "";
+      tab.status = [submitted === "idea" ? "ส่งแล้ว ขอบคุณสำหรับไอเดียนะ 💚" : "ส่งแล้ว ขอบคุณมาก ๆ ที่ช่วยแจ้งนะ 🙏"];
     } catch (err) {
-      show("ส่งไม่สำเร็จ ลองกดส่งอีกครั้งนะ", true, githubUrl(r));
+      tab.status = ["ส่งไม่สำเร็จ ลองกดส่งอีกครั้งนะ", true, githubUrl(r)];
     } finally {
-      sendBtn.disabled = false;
+      panel.inert = tab.pending = false;
+      if (mode === submitted) renderStatus();
     }
   });
 

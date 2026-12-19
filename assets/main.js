@@ -1118,6 +1118,16 @@
       }
     }
 
+    window.addEventListener("hashchange", () => {
+      const target = document.getElementById(location.hash.slice(1));
+      if (!target?.matches("article.mod.mod-hidden")) return;
+      input.value = "";
+      activeGenre = "";
+      for (const gb of genreBtns) gb.setAttribute("aria-pressed", String(gb.dataset.genre === ""));
+      filter("");
+      target.scrollIntoView({ behavior: "instant", block: "start" });
+    });
+
     function scheduleSearch(event) {
       cancelAnimationFrame(searchFrame);
       if (!event.isComposing) searchFrame = requestAnimationFrame(() => filter(input.value));
@@ -1489,14 +1499,14 @@
   };
   function selectItem(it) {
     const mySeq = ++seq;
+    dlBtn.href = it.href;
+    titleEl.textContent = it.name;
     for (const b of btns) b.setAttribute("aria-pressed", String(b.dataset.id === it.id));
     const thUrl = pickUrl(it.thSrc, it.thWebp);
     const enUrl = pickUrl(it.enSrc, it.enWebp);
     const alreadyReady = imgAfter.getAttribute("data-loaded") === thUrl && imgBefore.getAttribute("data-loaded") === enUrl;
     if (alreadyReady) {
       stage.classList.remove("loading");
-      dlBtn.href = it.href;
-      titleEl.textContent = it.name;
       return;
     }
     stage.classList.add("loading");
@@ -1504,8 +1514,6 @@
       if (mySeq !== seq) return; // user already clicked another game — discard stale load
       const doAnim = initialized;
       initialized = true;
-      dlBtn.href = it.href;
-      titleEl.textContent = it.name;
       imgAfter.src = thUrl;
       titleLayer?.remove();
       titleLayer = null;
