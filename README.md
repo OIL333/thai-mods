@@ -6,8 +6,6 @@
 
 [เลือกม็อด](https://oil333.github.io/thai-mods/) · [ปกและโลโก้ Steam](https://oil333.github.io/thai-mods/covers.html) · [แจ้งปัญหา](https://oil333.github.io/thai-mods/report.html) · [Facebook](https://www.facebook.com/TripleT.Translate/) · [เลี้ยงชาเขียว](https://oil333.github.io/thai-mods/donate.html)
 
-[วิธีใช้และดาวน์โหลดตัวติดตั้ง Windows 64 บิต รุ่นทดลอง](https://github.com/OIL333/thai-mods/releases/tag/installer-v1.0.0-beta.1)
-
 ## เกมทั่วไป
 
 | เกมและวิธีติดตั้ง | เวอร์ชันและไฟล์แจก |

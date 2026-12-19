@@ -216,8 +216,6 @@ section { padding: 48px 0; }
 .hero + section#mods { padding-top: 32px; }
 section[id] { scroll-margin-top: 64px; }
 section h2 { font-size: 1.7rem; margin: 0 0 8px; }
-.installer-link { display: inline-block; padding: 10px 0; color: var(--text); text-decoration: underline; text-underline-offset: .25em; }
-.installer-link:hover, .installer-link:focus-visible { color: #74e2ff; }
 section .lead { color: var(--muted); margin: 0 0 28px; }
 
 /* ===== mod cards (info + install guide together) ===== */

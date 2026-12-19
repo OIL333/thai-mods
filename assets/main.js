@@ -128,7 +128,9 @@
   function renderReleaseBody(md) {
     const frag = document.createDocumentFragment();
     const text = String(md || "").replace(/\r\n?/g, "\n");
-    const summary = text.split(/^## (?:สิ่งที่ปรับปรุง|รายละเอียดรุ่นแรก)\s*$/m).at(-1);
+    const heading = /^##[ \t]+(?:สิ่งที่ปรับปรุง|มีอะไรใหม่)(?:[ \t]*ใน)?(?:[ \t]*v?\d+(?:\.\d+)*)?[ \t]*$/im.exec(text)
+      || /^##[ \t]+รายละเอียดรุ่นแรก[ \t]*$/m.exec(text);
+    const summary = heading ? text.slice(heading.index + heading[0].length) : text;
     const lines = summary.split(/^(?:## |\*\*วิธีติดตั้ง|---$)/m)[0].trim().split("\n");
     let ul = null, ol = null;
     const flushLists = () => { ul = null; ol = null; };
