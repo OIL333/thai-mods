@@ -1,5 +1,6 @@
 {
-  "checkedAt": "2026-12-18T05:20:58Z",
+  "checkedAt": "2026-12-19T00:46:56Z",
+  "changedAt": "2026-12-18T05:20:58Z",
   "games": {
     "yohanuma": {
       "appid": 2459750,
@@ -125,16 +126,6 @@
         "initial": "฿400"
       }
     },
-    "tevi": {
-      "appid": 2230650,
-      "build": "26941669",
-      "updated": 1795679054,
-      "price": {
-        "final": "฿295",
-        "discount": 50,
-        "initial": "฿590"
-      }
-    },
     "mouthwashing": {
       "appid": 2475490,
       "build": "25831026",
@@ -143,6 +134,16 @@
         "final": "฿192.50",
         "discount": 30,
         "initial": "฿275"
+      }
+    },
+    "tevi": {
+      "appid": 2230650,
+      "build": "26941669",
+      "updated": 1795679054,
+      "price": {
+        "final": "฿295",
+        "discount": 50,
+        "initial": "฿590"
       }
     }
   }
