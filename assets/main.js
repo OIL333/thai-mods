@@ -10,7 +10,7 @@
       else a.remove();
     });
   }
-  const downloads = document.querySelectorAll(".mod [data-dl]");
+  const downloads = document.querySelectorAll(".mod [data-dl], .ba-dl, .cover-pick");
   if (downloads.length) {
     const status = document.createElement("div");
     status.className = "download-status";
@@ -20,9 +20,13 @@
     downloads.forEach(link => {
       link.addEventListener("click", () => {
         clearTimeout(timeout);
-        status.textContent = "กำลังเปิดลิงก์ดาวน์โหลด…";
-        timeout = setTimeout(() => { status.textContent = ""; }, 2000);
+        const mod = SITE.mods[link.dataset.dl];
+        const name = mod ? mod.short || mod.name :
+          "ปก " + (link.querySelector(".name") || document.querySelector(".ba-title")).textContent.trim();
+        status.textContent = "กำลังเปิดลิงก์ดาวน์โหลด " + name + "…";
+        timeout = setTimeout(() => { status.textContent = ""; }, 3000);
       });
+      if (!link.dataset.dl) return;
       const guide = document.getElementById("guide-" + link.dataset.dl);
       if (!guide) return;
       const help = document.createElement("p");
@@ -368,9 +372,17 @@
       const repo = SITE.repo.replace("https://github.com/", "https://api.github.com/repos/");
       const all = [];
       for (let page = 1; ; page++) {
-        const r = await fetch(repo + "/releases?per_page=100&page=" + page);
-        if (!r.ok) return all;
-        const batch = await r.json();
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 10000);
+        let batch;
+        try {
+          const r = await fetch(repo + "/releases?per_page=100&page=" + page, { signal: controller.signal });
+          if (!r.ok) throw new Error("Releases HTTP " + r.status);
+          batch = await r.json();
+        } finally {
+          clearTimeout(timeout);
+        }
+        if (!Array.isArray(batch) || (!batch.length && !all.length)) throw new Error("Missing releases");
         all.push(...batch);
         if (batch.length < 100) return all;
       }
@@ -401,7 +413,13 @@
         }
         hasLiveDownloads = totalSum > 0;
         if (onLiveReleases) onLiveReleases();
-      }).catch(() => {});
+      }).catch(() => {
+        const note = document.createElement("p");
+        note.className = "release-status";
+        note.setAttribute("role", "status");
+        modsGrid?.before(note);
+        note.textContent = "โหลดสถิติและประวัติอัปเดตจาก GitHub ไม่ได้ในขณะนี้ ลิงก์ดาวน์โหลดอยู่ในการ์ดแต่ละเกม";
+      });
   }
 
   // Live Steam Build comparison badge + inline detail panel (from assets/builds.json updated by GitHub Actions)
@@ -937,8 +955,12 @@
         { duration: 200, easing: "ease-out" }
       );
     }
+    const compact = matchMedia("(max-width: 768px), (pointer: coarse)");
+    function animateCards() {
+      return !compact.matches && !motion.matches && !!Element.prototype.animate;
+    }
     function flipAnimate(els, mutate) {
-      if (motion.matches || !Element.prototype.animate) { mutate(); return; }
+      if (!animateCards()) { mutate(); return; }
       const before = new Map();
       for (const el of els) {
         if (!el || el.hidden || el.classList.contains("mod-hidden")) continue;
@@ -1026,13 +1048,13 @@
       const q = norm(raw);
       clr.classList.toggle("show", Boolean(q));
       clr.tabIndex = q ? 0 : -1;
-      const useAnim = !motion.matches && !!Element.prototype.animate;
+      const useAnim = animateCards();
       const before = new Map();
       const wasHidden = new Map();
-      for (const item of index) {
+      if (useAnim) for (const item of index) {
         const hid = item.card.classList.contains("mod-hidden");
         wasHidden.set(item.card, hid);
-        if (useAnim && !hid) before.set(item.card, item.card.getBoundingClientRect());
+        if (!hid) before.set(item.card, item.card.getBoundingClientRect());
       }
       let shown = 0;
       const filtering = Boolean(q || activeGenre);
@@ -1466,11 +1488,8 @@
     return p;
   }
 
-  // Strip <source> inside stage <picture> once so <img.src> is the single authoritative source (no stale srcset)
-  for (const el of [imgAfter, imgBefore]) {
-    const pic = el.closest("picture");
-    if (pic) pic.querySelectorAll("source").forEach(s => s.remove());
-  }
+  // Reuse the original image already requested by the HTML parser.
+  const initialOriginal = imgBefore.getAttribute("src");
 
   const setPos = v => {
     const clamped = Math.max(0, Math.min(100, Number(v) || 0));
@@ -1503,7 +1522,7 @@
     titleEl.textContent = it.name;
     for (const b of btns) b.setAttribute("aria-pressed", String(b.dataset.id === it.id));
     const thUrl = pickUrl(it.thSrc, it.thWebp);
-    const enUrl = pickUrl(it.enSrc, it.enWebp);
+    const enUrl = it.enSrc === initialOriginal.split("?")[0] ? initialOriginal : pickUrl(it.enSrc, it.enWebp);
     const alreadyReady = imgAfter.getAttribute("data-loaded") === thUrl && imgBefore.getAttribute("data-loaded") === enUrl;
     if (alreadyReady) {
       stage.classList.remove("loading");
@@ -1515,6 +1534,7 @@
       const doAnim = initialized;
       initialized = true;
       imgAfter.src = thUrl;
+      imgAfter.closest("picture")?.querySelector("source")?.remove();
       titleLayer?.remove();
       titleLayer = null;
       if (it.id === "mouthwashing") {
@@ -1542,7 +1562,8 @@
     b.textContent = it.name;
     b.setAttribute("aria-pressed", "false");
     b.addEventListener("click", () => selectItem(it));
-    b.addEventListener("pointerenter", () => {
+    b.addEventListener("pointerenter", e => {
+      if (e.pointerType !== "mouse" || navigator.connection?.saveData || it === items[0]) return;
       preload(pickUrl(it.thSrc, it.thWebp));
       preload(pickUrl(it.enSrc, it.enWebp));
     }, { once: true });
@@ -1552,13 +1573,4 @@
   selectItem(items[0]);
   setPos(50);
 
-  // Quietly preload remaining covers in background so switching feels instant
-  const warm = () => {
-    for (let i = 1; i < items.length; i++) {
-      preload(pickUrl(items[i].thSrc, items[i].thWebp));
-      preload(pickUrl(items[i].enSrc, items[i].enWebp));
-    }
-  };
-  if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 1500 });
-  else setTimeout(warm, 600);
 })();
