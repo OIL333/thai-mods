@@ -1,5 +1,5 @@
 """Fetch latest public Steam Build IDs and Thai Baht (THB) Store prices for all games
-in assets/config.js, writing assets/builds.json only when data actually changes.
+in assets/config.js, tracking check time separately from data changes.
 Uses public https://api.steamcmd.net/v1/info/<appid> and Steam Store API (no auth)."""
 
 import json
@@ -104,9 +104,11 @@ def main() -> int:
         return 1
 
     prev = {}
+    previous = {}
     if OUT_JSON.exists():
         try:
-            prev = json.loads(OUT_JSON.read_text(encoding="utf-8")).get("games", {})
+            previous = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+            prev = previous.get("games", {})
         except Exception:
             prev = {}
 
@@ -147,12 +149,16 @@ def main() -> int:
         print(f"  OK   {mod_id:16s} build={entry.get('build', '-'):<10s} price={p_txt}")
         time.sleep(0.2)
 
-    if result == prev and OUT_JSON.exists():
-        print(f"No build/price changes ({ok_count}/{len(games)} checked).")
-        return 0
+    if not ok_count or not prices:
+        print("::error::Steam builds or prices unavailable. Keeping previous snapshot.")
+        return 1
+    if ok_count < len(games) or len(prices) < len(games):
+        print(f"::warning::Partial Steam data: {ok_count}/{len(games)} builds, {len(prices)}/{len(games)} prices")
 
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     payload = {
-        "checkedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "checkedAt": now,
+        "changedAt": now if result != prev else previous.get("changedAt", previous.get("checkedAt", now)),
         "games": result,
     }
     OUT_JSON.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

@@ -7,17 +7,21 @@ body:
     attributes:
       label: เกม
       options:
-        - Undusted: Letters from the Past
-        - Lil Gator Game (+ DLC: In the Dark)
-        - Summer Pockets REFLECTION BLUE
-        - Kindred Spirits on the Roof (+ DLC: Full Chorus) (18+)
-        - VA-11 Hall-A: Cyberpunk Bartender Action
-        - I Just Want to be Single!! - Season One
-        - V-LOVER! (18+)
-        - Aeruta
-        - Love Live! Nijigasaki High School Idol Club TOKIMEKI Roadmap to the Future
-        - Yohane the Parhelion - NUMAZU in the MIRAGE -
-        - Train45 (18+)
+        - "TEVI (+ DLC: Fauna Arcana)"
+        - "Mouthwashing"
+        - "Quickie: A Love Hotel Story (18+)"
+        - "Helltaker"
+        - "Undusted: Letters from the Past"
+        - "Lil Gator Game (+ DLC: In the Dark)"
+        - "Summer Pockets REFLECTION BLUE"
+        - "Kindred Spirits on the Roof (+ DLC: Full Chorus) (18+)"
+        - "VA-11 Hall-A: Cyberpunk Bartender Action"
+        - "I Just Want to be Single!! - Season One"
+        - "V-LOVER! (18+)"
+        - "Aeruta"
+        - "Love Live! Nijigasaki High School Idol Club TOKIMEKI Roadmap to the Future"
+        - "Train45 (18+)"
+        - "Yohane the Parhelion - NUMAZU in the MIRAGE -"
     validations:
       required: true
   - type: input
@@ -25,6 +29,15 @@ body:
     attributes:
       label: เวอร์ชันม็อด
       placeholder: เช่น 1.0
+  - type: input
+    id: game_version
+    attributes:
+      label: เวอร์ชันเกมหรือ Steam Build ID (ถ้าทราบ)
+  - type: input
+    id: os
+    attributes:
+      label: ระบบปฏิบัติการ
+      placeholder: เช่น Windows 11
   - type: dropdown
     id: kind
     attributes:
@@ -35,6 +48,8 @@ body:
         - สระ/วรรณยุกต์ซ้อนหรือหาย
         - ข้อความยังเป็นภาษาอังกฤษ
         - ติดตั้งไม่ได้ / เกมเด้ง
+        - ฟอนต์ไม่แสดงหรือเป็นสี่เหลี่ยม
+        - ปัญหาเกี่ยวกับ DLC
         - อื่น ๆ
     validations:
       required: true

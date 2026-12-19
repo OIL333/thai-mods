@@ -127,7 +127,9 @@
 
   function renderReleaseBody(md) {
     const frag = document.createDocumentFragment();
-    const lines = String(md || "").replace(/\r\n?/g, "\n").split("\n");
+    const text = String(md || "").replace(/\r\n?/g, "\n");
+    const summary = text.split(/^## (?:สิ่งที่ปรับปรุง|รายละเอียดรุ่นแรก)\s*$/m).at(-1);
+    const lines = summary.split(/^(?:## |\*\*วิธีติดตั้ง|---$)/m)[0].trim().split("\n");
     let ul = null, ol = null;
     const flushLists = () => { ul = null; ol = null; };
     for (const raw of lines) {
@@ -360,8 +362,18 @@
   // live update date, real file size, real download counts, and release notes from GitHub Releases
   let onLiveReleases = null;
   if (document.querySelector("[data-meta]") && window.fetch) {
-    fetch(SITE.repo.replace("https://github.com/", "https://api.github.com/repos/") + "/releases?per_page=100")
-      .then(r => r.ok ? r.json() : [])
+    async function loadReleases() {
+      const repo = SITE.repo.replace("https://github.com/", "https://api.github.com/repos/");
+      const all = [];
+      for (let page = 1; ; page++) {
+        const r = await fetch(repo + "/releases?per_page=100&page=" + page);
+        if (!r.ok) return all;
+        const batch = await r.json();
+        all.push(...batch);
+        if (batch.length < 100) return all;
+      }
+    }
+    loadReleases()
       .then(rels => {
         if (!Array.isArray(rels) || !rels.length) return;
         let totalSum = 0;
