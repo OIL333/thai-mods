@@ -18,10 +18,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout site repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -38,7 +38,11 @@ jobs:
             git add assets/builds.json
             git commit -m "Auto-update latest Steam Build IDs"
             git push
-            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+            sleep 8
+            latest=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '.commit')
+            if [ "$latest" != "$(git rev-parse HEAD)" ]; then
+              gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+            fi
           else
             echo "No Steam Build changes."
           fi
