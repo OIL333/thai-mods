@@ -174,13 +174,35 @@
 
   // Changelog Modal (lazy-created, populated from real GitHub Releases)
   let clModal = null, clLastFocus = null;
-  function closeChangelog() {
-    if (!clModal || !clModal.classList.contains("open")) return;
+  function animateChangelog(closing) {
+    if (motion.matches || !clModal.animate) return [];
+    const panel = clModal.querySelector(".cl-dialog");
+    const shade = clModal.querySelector(".cl-backdrop");
+    const rest = { opacity: 1, transform: "translateY(0)" };
+    const hidden = { opacity: 0, transform: "translateY(12px)" };
+    // Start an early dismissal from the current frame, without snapping to rest.
+    const current = getComputedStyle(panel);
+    const from = closing ? { opacity: current.opacity, transform: current.transform } : hidden;
+    const dim = closing ? getComputedStyle(shade).opacity : 0;
+    const timing = closing
+      ? { duration: 150, easing: "ease-in", fill: "forwards" }
+      : { duration: 230, easing: "cubic-bezier(.2,.75,.25,1)" };
+    return [
+      panel.animate([from, closing ? hidden : rest], timing),
+      shade.animate([{ opacity: dim }, { opacity: closing ? 0 : 1 }], timing)
+    ];
+  }
+  async function closeChangelog() {
+    if (!clModal?.open || clModal.classList.contains("closing")) return;
+    clModal.classList.add("closing");
+    const exit = animateChangelog(true);
+    if (exit.length) await Promise.allSettled(exit.map(a => a.finished));
     clModal.close();
-    clModal.classList.remove("open");
+    clModal.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    clModal.classList.remove("closing");
     clModal.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
-    if (clLastFocus && clLastFocus.focus) clLastFocus.focus();
+    clLastFocus?.focus({ preventScroll: true });
   }
   function openChangelog(id) {
     const m = SITE.mods[id];
@@ -284,12 +306,11 @@
       }
       body.append(sec);
     }
-    body.scrollTop = 0;
-    clModal.classList.add("open");
     clModal.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
     clModal.showModal();
-    clModal.querySelector(".cl-close").focus();
+    body.scrollTop = 0;
+    animateChangelog(false);
     return true;
   }
 

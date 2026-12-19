@@ -1119,20 +1119,16 @@ picture.wp { display: contents; }
 .dl-meta .meta-dl { color: var(--text); font-weight: 500; }
 
 /* ===== In-page Changelog Modal (real GitHub Release notes) ===== */
+html:has(.cl-modal[open]) { scrollbar-gutter: stable; }
 .cl-modal::backdrop { background: transparent; }
 .cl-modal {
   width: 100%; height: 100%; max-width: none; max-height: none;
   margin: 0; border: 0; background: transparent; color: inherit;
   position: fixed; inset: 0; z-index: 60;
   display: grid; place-items: center; padding: 18px;
-  opacity: 0; visibility: hidden; pointer-events: none;
-  transition: opacity .15s ease, visibility 0s linear .15s;
 }
 .cl-modal:not([open]) { display: none; }
-.cl-modal.open {
-  opacity: 1; visibility: visible; pointer-events: auto;
-  transition: opacity .15s ease, visibility 0s linear 0s;
-}
+.cl-modal.closing .cl-dialog { pointer-events: none; }
 .cl-backdrop {
   position: absolute; inset: 0;
   background: rgba(5, 9, 20, .76);
@@ -1142,10 +1138,7 @@ picture.wp { display: contents; }
   display: flex; flex-direction: column; overflow: hidden; contain: layout paint;
   background: var(--card); border: 1px solid var(--line); border-radius: 20px;
   box-shadow: 0 18px 44px rgba(0,0,0,.42);
-  transform: translate3d(0, 8px, 0) scale(.985);
-  transition: transform .16s cubic-bezier(.22,1,.36,1);
 }
-.cl-modal.open .cl-dialog { transform: translate3d(0, 0, 0) scale(1); }
 .cl-head {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
   padding: 18px 22px 14px; border-bottom: 1px solid var(--line);
