@@ -86,6 +86,27 @@
   const liveUpdated = {};
   const liveDownloads = {};
   const liveReleases = {};
+  const versionLabel = release => release.tag_name.replace(/^.*-v/, "v");
+  const versionOrder = new Intl.Collator("en", { numeric: true });
+  function releaseHistory(id, releases) {
+    const prefix = id + "-v";
+    const byTag = new Map();
+    for (const [version, published_at, body, status] of SITE.history?.[id] || []) {
+      const tag_name = prefix + version;
+      byTag.set(tag_name, { tag_name, published_at, body, status });
+    }
+    for (const release of releases) {
+      if (!release.draft && release.tag_name?.startsWith(prefix)) {
+        byTag.set(release.tag_name, release);
+      }
+    }
+    return [...byTag.values()].sort((a, b) => {
+      const [av, ...ap] = versionLabel(a).split("-");
+      const [bv, ...bp] = versionLabel(b).split("-");
+      return versionOrder.compare(bv, av) || Number(!!ap.length) - Number(!!bp.length)
+        || versionOrder.compare(bp.join("-"), ap.join("-"));
+    });
+  }
   const liveSizes = {};
   let hasLiveDownloads = false;
   for (const [id, m] of Object.entries(SITE.mods)) {
@@ -255,18 +276,8 @@
     ghLink.href = `${SITE.repo}/releases/tag/${m.tag}`;
     const body = clModal.querySelector(".cl-body");
     body.textContent = "";
-    const days = new Map();
-    for (const release of rels) {
-      const date = release.published_at && Number.isFinite(Date.parse(release.published_at))
-        ? fmtDate(release.published_at) : null;
-      const key = date || release;
-      if (!days.has(key)) days.set(key, []);
-      days.get(key).push(release);
-    }
-    const versionLabel = release => (release.tag_name || "").replace(/^.*-v/, "v");
-    for (const [day, versions] of days) {
-      const [r, ...earlier] = versions;
-      const latest = r === rels[0];
+    for (const r of rels) {
+      const latest = r.tag_name === m.tag;
       const sec = document.createElement("section");
       sec.className = "cl-ver" + (latest ? " latest" : "");
       const vh = document.createElement("div");
@@ -284,11 +295,12 @@
       const metaSpan = document.createElement("span");
       metaSpan.className = "cl-ver-meta";
       const bits = [];
-      if (typeof day === "string") bits.push(day);
+      if (r.status) bits.push(r.status);
+      if (r.published_at && Number.isFinite(Date.parse(r.published_at))) bits.push(fmtDate(r.published_at));
       const zipAsset = (r.assets || []).find(a => /\.zip$/i.test(a.name || ""));
       if (zipAsset && zipAsset.size) bits.push(fmtSize(zipAsset.size));
-      const rDl = versions.flatMap(v => v.assets || []).reduce((s, a) => s + (a.download_count || 0), 0);
-      if (rDl > 0) bits.push(`${earlier.length ? "โหลดรวม" : "โหลด"} ${rDl.toLocaleString("en-US")} ครั้ง`);
+      const rDl = (r.assets || []).reduce((s, a) => s + (a.download_count || 0), 0);
+      if (rDl > 0) bits.push(`โหลด ${rDl.toLocaleString("en-US")} ครั้ง`);
       metaSpan.textContent = bits.join(" · ");
       vh.append(metaSpan);
       sec.append(vh);
@@ -296,22 +308,6 @@
       mdBox.className = "cl-md";
       mdBox.append(renderReleaseBody(r.body || "ไม่มีบันทึกรายละเอียด"));
       sec.append(mdBox);
-      if (earlier.length) {
-        const details = document.createElement("details");
-        details.className = "cl-earlier";
-        const summary = document.createElement("summary");
-        summary.textContent = "รุ่นก่อนหน้าในวันเดียวกัน · " + earlier.map(versionLabel).join(", ");
-        details.append(summary);
-        for (const old of earlier) {
-          const notes = document.createElement("div");
-          notes.className = "cl-md";
-          const title = document.createElement("strong");
-          title.textContent = versionLabel(old);
-          notes.append(title, renderReleaseBody(old.body || "ไม่มีบันทึกรายละเอียด"));
-          details.append(notes);
-        }
-        sec.append(details);
-      }
       body.append(sec);
     }
     clModal.setAttribute("aria-hidden", "false");
@@ -392,16 +388,13 @@
         if (!Array.isArray(rels) || !rels.length) return;
         let totalSum = 0;
         for (const [id, m] of Object.entries(SITE.mods)) {
-          const prefix = id + "-v";
-          const gameRels = rels
-            .filter(r => r.tag_name === m.tag || (r.tag_name && r.tag_name.startsWith(prefix)))
-            .sort((a, b) => (Date.parse(b.published_at || 0) || 0) - (Date.parse(a.published_at || 0) || 0));
+          const gameRels = releaseHistory(id, rels);
           if (gameRels.length) liveReleases[id] = gameRels;
           const dlSum = gameRels.reduce((sum, r) =>
             sum + (r.assets || []).reduce((s, a) => s + (a.download_count || 0), 0), 0);
           liveDownloads[id] = dlSum;
           totalSum += dlSum;
-          const latest = gameRels.find(r => r.tag_name === m.tag) || gameRels[0];
+          const latest = gameRels.find(r => r.tag_name === m.tag);
           const zipAsset = latest && (latest.assets || []).find(a => a.name === m.file || /\.zip$/i.test(a.name || ""));
           if (zipAsset && zipAsset.size) liveSizes[id] = zipAsset.size;
           const pub = (latest && latest.published_at) || m.date;
