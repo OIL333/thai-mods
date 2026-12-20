@@ -37,12 +37,12 @@ window.SITE = {
   // notice = ข้อความเตือนบนการ์ดเกม เช่น เกมอัปเดตแล้วม็อดยังใช้ไม่ได้ (เว้นว่าง "" = ไม่แสดง) ตั้งง่าย ๆ ด้วย python -I release/game_check.py แจ้ง <เกม> …
   mods: {
     yohanuma: {
-      version: "1.0.7", tag: "yohanuma-v1.0.7", file: "Yohanuma-ThaiMod-v1.0.7.zip",
+      version: "1.0.8", tag: "yohanuma-v1.0.8", file: "Yohanuma-ThaiMod-v1.0.8.zip",
       name: "Yohane the Parhelion - NUMAZU in the MIRAGE -",
       short: "Yohane", adult: false,
       aliases: ["โยฮาเนะ", "นุมะซุ", "นูมาซุ", "ตะวันมายา", "lovelive", "love live", "yohane", "numazu", "yohanuma"],
       genres: ["การ์ด / Roguelike"],
-      added: "2026-11-10", lines: 6182, gameVer: "1.0.18", build: "19806702", size: 34531189, date: "2026-11-22",
+      added: "2026-11-10", lines: 6182, gameVer: "1.0.18", build: "19806702", size: 34587197, date: "2026-12-20",
       store: "https://store.steampowered.com/app/2459750/",
       notice: "",
     },
