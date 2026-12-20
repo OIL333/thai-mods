@@ -1489,6 +1489,14 @@
     stage.style.setProperty("--pos", clamped + "%");
     range.value = String(clamped);
   };
+  const endDrag = () => document.body.classList.remove("ba-dragging");
+  range.addEventListener("pointerdown", () => {
+    document.body.classList.add("ba-dragging");
+    try { window.getSelection()?.removeAllRanges(); } catch (e) {}
+  });
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+  window.addEventListener("blur", endDrag);
   range.addEventListener("input", () => setPos(range.value));
 
   let seq = 0;

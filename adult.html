@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=7f117f75">
 <meta name="theme-color" content="#0b1020">
 <meta name="theme-color" content="#f5f7fc" media="(prefers-color-scheme: light)">
-<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}try{if(sessionStorage.getItem("adult_ok")!=="1")document.documentElement.classList.add("age-locked")}catch(e){document.documentElement.classList.add("age-locked")}</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TripleT Translate">
 <meta property="og:locale" content="th_TH">
@@ -42,7 +42,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="assets/style.css?v=50679c37">
+<link rel="stylesheet" href="assets/style.css?v=a3086506">
 </head>
 <body>
 <header class="top">
@@ -58,6 +58,30 @@
     </nav>
   </div>
 </header>
+
+<div class="age-gate" id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageTitle" hidden>
+  <div class="age-card">
+    <span class="age-pill">18+</span>
+    <h2 id="ageTitle">ยืนยันอายุก่อนเข้าชม</h2>
+    <p>หน้านี้รวมม็อดภาษาไทยสำหรับเกมผู้ใหญ่ ซึ่งมีเนื้อหาสำหรับผู้ที่อายุ 18 ปีขึ้นไปเท่านั้น</p>
+    <div class="age-actions">
+      <button class="btn primary" type="button" id="ageConfirm">อายุ 18 ปีขึ้นไป · เข้าชมต่อ</button>
+      <a class="btn" href="index.html">กลับหน้าแรก</a>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var g=document.getElementById("ageGate"),ok=document.getElementById("ageConfirm");
+  if(!g||!document.documentElement.classList.contains("age-locked"))return;
+  g.hidden=false;
+  ok&&ok.addEventListener("click",function(){
+    try{sessionStorage.setItem("adult_ok","1");}catch(e){}
+    document.documentElement.classList.remove("age-locked");
+    g.hidden=true;
+  });
+})();
+</script>
 
 <main>
   <div class="wrap page-head">
@@ -272,6 +296,6 @@
 </footer>
 
 <script src="assets/config.js?v=1090d30c"></script>
-<script src="assets/main.js?v=0d1d50ac"></script>
+<script src="assets/main.js?v=7b0bda92"></script>
 </body>
 </html>
