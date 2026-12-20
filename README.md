@@ -28,7 +28,7 @@
 |---|---|
 | [Quickie: A Love Hotel Story](https://oil333.github.io/thai-mods/adult.html#quickie) | [v1.0.0](https://github.com/OIL333/thai-mods/releases/tag/quickie-v1.0.0) |
 | [Kindred Spirits on the Roof (+ DLC: Full Chorus)](https://oil333.github.io/thai-mods/adult.html#kindredspirits) | [v1.0.1](https://github.com/OIL333/thai-mods/releases/tag/kindredspirits-v1.0.1) |
-| [V-LOVER!](https://oil333.github.io/thai-mods/adult.html#vlover) | [v1.0.3](https://github.com/OIL333/thai-mods/releases/tag/vlover-v1.0.3) |
+| [V-LOVER!](https://oil333.github.io/thai-mods/adult.html#vlover) | [v1.0.4](https://github.com/OIL333/thai-mods/releases/tag/vlover-v1.0.4) |
 | [Train45](https://oil333.github.io/thai-mods/adult.html#train45) | [v1.0.5](https://github.com/OIL333/thai-mods/releases/tag/train45-v1.0.5) |
 
 ## วิธีติดตั้ง
