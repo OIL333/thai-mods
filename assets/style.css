@@ -471,7 +471,8 @@ footer p { margin: 0; }
   max-width: 760px; padding: 14px 20px; border-radius: 14px; border: 1px solid var(--line);
   background: color-mix(in srgb, var(--card) 70%, transparent); font-size: .88rem; line-height: 1.8;
 }
-.foot-legal a { color:inherit; font-weight:inherit; text-underline-offset:3px; }
+.foot-legal a { color: var(--accent); font-weight: 500; text-decoration: none; transition: opacity .15s; }
+.foot-legal a:hover { opacity: .82; }
 @media (max-width: 640px) { .foot-legal br { display: none; } .foot-legal { padding: 12px 14px; } }
 .foot-home {
   display: inline-flex; align-items: center; gap: 6px; padding: 8px 20px; border-radius: 999px; border: 1px solid var(--line);
