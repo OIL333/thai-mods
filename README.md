@@ -19,7 +19,7 @@
 | [VA-11 Hall-A: Cyberpunk Bartender Action](https://oil333.github.io/thai-mods/#va11halla) | [v1.0.1](https://github.com/OIL333/thai-mods/releases/tag/va11halla-v1.0.1) |
 | [I Just Want to be Single!! - Season One](https://oil333.github.io/thai-mods/#ijwtbs) | [v1.0.0](https://github.com/OIL333/thai-mods/releases/tag/ijwtbs-v1.0.0) |
 | [Aeruta](https://oil333.github.io/thai-mods/#aeruta) | [v1.1.1](https://github.com/OIL333/thai-mods/releases/tag/aeruta-v1.1.1) |
-| [Love Live! Nijigasaki High School Idol Club TOKIMEKI Roadmap to the Future](https://oil333.github.io/thai-mods/#nijichizu) | [v1.0.4](https://github.com/OIL333/thai-mods/releases/tag/nijichizu-v1.0.4) |
+| [Love Live! Nijigasaki High School Idol Club TOKIMEKI Roadmap to the Future](https://oil333.github.io/thai-mods/#nijichizu) | [v1.0.5](https://github.com/OIL333/thai-mods/releases/tag/nijichizu-v1.0.5) |
 | [Yohane the Parhelion - NUMAZU in the MIRAGE -](https://oil333.github.io/thai-mods/#yohanuma) | [v1.0.8](https://github.com/OIL333/thai-mods/releases/tag/yohanuma-v1.0.8) |
 
 ## เกมสำหรับผู้ใหญ่ 18+
