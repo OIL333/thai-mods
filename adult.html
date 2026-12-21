@@ -42,7 +42,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="assets/style.css?v=3756e732">
+<link rel="stylesheet" href="assets/style.css?v=db3b234c">
 </head>
 <body>
 <header class="top">
@@ -59,14 +59,14 @@
   </div>
 </header>
 
-<dialog class="age-gate" id="ageGate" aria-labelledby="ageTitle">
+<dialog class="age-gate" id="ageGate" aria-labelledby="ageTitle" aria-describedby="ageInfo" autofocus>
   <div class="age-card">
-    <span class="age-pill">18+</span>
+    <span class="age-mark" aria-hidden="true">18+</span>
     <h2 id="ageTitle">ยืนยันอายุก่อนเข้าชม</h2>
-    <p>หน้านี้รวมม็อดภาษาไทยสำหรับเกมผู้ใหญ่ ซึ่งมีเนื้อหาสำหรับผู้ที่อายุ 18 ปีขึ้นไปเท่านั้น</p>
+    <p id="ageInfo">หน้านี้รวมม็อดสำหรับเกมผู้ใหญ่</p>
     <div class="age-actions">
-      <button class="btn primary" type="button" id="ageConfirm">อายุ 18 ปีขึ้นไป · เข้าชมต่อ</button>
-      <a class="btn" href="index.html">กลับหน้าแรก</a>
+      <button class="btn primary" type="button" id="ageConfirm">ฉันอายุ 18 ปีขึ้นไป<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      <a href="index.html">กลับหน้าแรก</a>
     </div>
   </div>
 </dialog>
@@ -285,19 +285,20 @@
   });
   // Fragment navigation can clear the initial focus after showModal().
   window.addEventListener("load", () => {
-    if (gate.open && !gate.contains(document.activeElement)) back.focus();
+    if (gate.open && !gate.contains(document.activeElement)) gate.focus();
   }, { once: true });
   document.addEventListener("keydown", e => {
     if (!gate.open || e.key !== "Tab") return;
     e.preventDefault();
-    (document.activeElement === confirm ? back : confirm).focus();
+    const current = document.activeElement;
+    const toBack = current === confirm || (current !== back && e.shiftKey);
+    (toBack ? back : confirm).focus();
   });
   confirm.addEventListener("click", () => {
     try { sessionStorage.setItem("adult_ok", "1"); } catch {}
     unlock();
   });
   gate.showModal();
-  back.focus();
 })();
 </script>
 
