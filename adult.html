@@ -42,7 +42,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="assets/style.css?v=db3b234c">
+<link rel="stylesheet" href="assets/style.css?v=5cf0f2e8">
 </head>
 <body>
 <header class="top">
@@ -60,6 +60,7 @@
 </header>
 
 <dialog class="age-gate" id="ageGate" aria-labelledby="ageTitle" aria-describedby="ageInfo" autofocus>
+  <div class="age-backdrop" aria-hidden="true"></div>
   <div class="age-card">
     <span class="age-mark" aria-hidden="true">18+</span>
     <h2 id="ageTitle">ยืนยันอายุก่อนเข้าชม</h2>
@@ -265,41 +266,76 @@
 <script>
 (() => {
   const gate = document.getElementById("ageGate");
+  const card = gate.querySelector(".age-card");
+  const backdrop = gate.querySelector(".age-backdrop");
   const main = document.querySelector("main");
   const confirm = document.getElementById("ageConfirm");
   const back = gate.querySelector("a");
-  function unlock() {
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  function animateGate(closing) {
+    if (motion.matches || !card.animate) return [];
+    const rest = { opacity: 1, transform: "translateY(0) scale(1)" };
+    const hidden = { opacity: 0, transform: "translateY(14px) scale(.96)" };
+    if (!closing) {
+      return [card.animate([hidden, rest], { duration: 240, easing: "cubic-bezier(.2,.75,.25,1)" })];
+    }
+    const current = getComputedStyle(card);
+    const dim = getComputedStyle(backdrop).opacity;
+    const timing = { duration: 180, easing: "ease-in", fill: "forwards" };
+    return [
+      card.animate(
+        [{ opacity: current.opacity, transform: current.transform }, { opacity: 0, transform: "translateY(10px) scale(.96)" }],
+        timing
+      ),
+      backdrop.animate([{ opacity: dim }, { opacity: 0 }], timing)
+    ];
+  }
+  async function unlock(animate) {
+    if (!gate.open) {
+      main.hidden = main.inert = false;
+      document.documentElement.classList.remove("age-locked");
+      const target = document.getElementById(location.hash.slice(1));
+      if (target && main.contains(target)) target.scrollIntoView();
+      return;
+    }
+    if (gate.classList.contains("closing")) return;
+    gate.classList.add("closing");
     main.hidden = main.inert = false;
     document.documentElement.classList.remove("age-locked");
-    if (gate.open) {
-      gate.close();
-      main.focus({ preventScroll: true });
-    }
     const target = document.getElementById(location.hash.slice(1));
     if (target && main.contains(target)) target.scrollIntoView();
+    const exit = animate ? animateGate(true) : [];
+    if (exit.length) await Promise.allSettled(exit.map(a => a.finished));
+    gate.close();
+    gate.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    gate.classList.remove("closing");
+    main.focus({ preventScroll: true });
   }
-  if (!document.documentElement.classList.contains("age-locked")) return unlock();
+  if (!document.documentElement.classList.contains("age-locked")) return unlock(false);
   gate.addEventListener("cancel", e => {
     e.preventDefault();
+    if (gate.classList.contains("closing")) return;
     location.replace(back.href);
   });
   // Fragment navigation can clear the initial focus after showModal().
   window.addEventListener("load", () => {
-    if (gate.open && !gate.contains(document.activeElement)) gate.focus();
+    if (gate.open && !gate.classList.contains("closing") && !gate.contains(document.activeElement)) gate.focus();
   }, { once: true });
   document.addEventListener("keydown", e => {
     if (!gate.open || e.key !== "Tab") return;
     e.preventDefault();
+    if (gate.classList.contains("closing")) return;
     const current = document.activeElement;
     const toBack = current === confirm || (current !== back && e.shiftKey);
     (toBack ? back : confirm).focus();
   });
   confirm.addEventListener("click", () => {
     try { sessionStorage.setItem("adult_ok", "1"); } catch {}
-    unlock();
+    unlock(true);
   });
   gate.showModal();
   gate.focus({ preventScroll: true });
+  animateGate(false);
 })();
 </script>
 
