@@ -1,5 +1,5 @@
 /* Report / suggestion form. With SITE.report.web3formsKey set, messages are emailed through web3forms.com
-   (no account needed). Without a key, "ส่งเลย" opens a prefilled GitHub issue instead.
+   (no account needed). Without a key, "ส่งเลย" offers a blank public GitHub issue.
    ?game=train45 preselects a game, ?type=idea opens the suggestion tab. */
 (function () {
   const $ = id => document.getElementById(id);
@@ -46,12 +46,14 @@
       const b = document.createElement("button");
       b.type = "button";
       b.className = "cselect-opt";
+      b.tabIndex = -1;
       b.setAttribute("role", "option");
       b.dataset.value = opt.value;
       b.innerHTML = `${icoCheck}<span></span>`;
       b.querySelector("span").textContent = opt.textContent;
       b.addEventListener("click", () => {
         gameSel.value = opt.value;
+        gameSel.dispatchEvent(new Event("change", { bubbles: true }));
         syncGameUI();
         setOpen(false);
         trigger.focus();
@@ -74,7 +76,7 @@
       panel.inert = !open;
       if (open) {
         const active = items.find(b => b.dataset.value === gameSel.value) || items[0];
-        if (active) active.scrollIntoView({ block: "nearest" });
+        focusOption(active);
       }
     }
     panel.inert = true;
@@ -88,20 +90,21 @@
     syncGameUI();
 
     trigger.addEventListener("click", () => setOpen(!open));
-    function moveSelection(delta) {
-      const idx = items.findIndex(b => b.dataset.value === gameSel.value);
-      const nextIdx = Math.max(0, Math.min(items.length - 1, (idx < 0 ? 0 : idx) + delta));
-      gameSel.value = items[nextIdx].dataset.value;
-      syncGameUI();
-      if (open) items[nextIdx].scrollIntoView({ block: "nearest" });
+    function focusOption(item) {
+      item.focus({ preventScroll: true });
+      item.scrollIntoView({ block: "nearest" });
     }
     wrap.addEventListener("keydown", e => {
-      if (e.key === "ArrowDown") { e.preventDefault(); if (!open) setOpen(true); else moveSelection(1); }
-      else if (e.key === "ArrowUp") { e.preventDefault(); if (!open) setOpen(true); else moveSelection(-1); }
-      else if (e.key === "Home" && open) { e.preventDefault(); gameSel.value = items[0].dataset.value; syncGameUI(); items[0].scrollIntoView({ block: "nearest" }); }
-      else if (e.key === "End" && open) { e.preventDefault(); const last = items[items.length - 1]; gameSel.value = last.dataset.value; syncGameUI(); last.scrollIntoView({ block: "nearest" }); }
-      else if (e.key === "Enter" && open && document.activeElement === trigger) { e.preventDefault(); setOpen(false); }
-      else if (e.key === "Escape" && open) { e.preventDefault(); setOpen(false); trigger.focus(); }
+      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+      e.preventDefault();
+      if (!open) return setOpen(true);
+      const i = items.indexOf(document.activeElement);
+      const last = items.length - 1;
+      const next = e.key === "Home" ? 0 : e.key === "End" ? last : i + (e.key === "ArrowDown" ? 1 : -1);
+      focusOption(items[Math.max(0, Math.min(last, next))]);
+    });
+    wrap.addEventListener("focusout", e => {
+      if (open && e.relatedTarget && !wrap.contains(e.relatedTarget)) setOpen(false);
     });
     document.addEventListener("click", e => { if (open && !wrap.contains(e.target) && !lbl?.contains(e.target)) setOpen(false); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && open) { setOpen(false); trigger.focus(); } });
@@ -122,6 +125,7 @@
     show(...tab.status);
   }
   function setMode(m) {
+    clearError();
     tabs[mode].contact = contact.value;
     mode = m;
     contact.value = tabs[m].contact;
@@ -172,8 +176,20 @@
       ],
     };
   }
-  const asMarkdown = r => r.fields.filter(([k]) => k !== "ติดต่อกลับ").map(([k, v]) => `**${k}:** ${v}`).join("\n\n")
-    + (r.mode === "bug" ? "\n\n_(แนบรูปได้โดยลากรูปมาวางในช่องนี้)_" : "");
+  function clearError() {
+    const error = $("fieldError");
+    if (!error) return;
+    for (const el of error.parentElement.querySelectorAll('[aria-describedby="fieldError"]')) {
+      el.removeAttribute("aria-invalid");
+      el.removeAttribute("aria-describedby");
+    }
+    error.remove();
+  }
+  function validateEdit(e) {
+    if (e.target.closest(".field")?.querySelector("#fieldError")) clearError();
+  }
+  form.addEventListener("input", validateEdit);
+  form.addEventListener("change", validateEdit);
 
   function check() {
     if (mode === "idea") {
@@ -190,14 +206,14 @@
     msg.textContent = text;
     msg.className = "msg" + (err ? " err" : "");
     if (fallbackUrl) {
-      msg.append(" หรือ ");
+      msg.append(" ข้อความที่ส่งเป็น GitHub Issue จะเปิดเผยต่อสาธารณะ โปรดตรวจและลบข้อมูลส่วนตัวก่อนส่ง ");
       const a = document.createElement("a");
-      a.href = fallbackUrl; a.target = "_blank"; a.rel = "noopener";
-      a.textContent = "ส่งผ่าน GitHub ↗";
+      a.href = fallbackUrl; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.textContent = "เปิดแบบฟอร์มเปล่าบน GitHub ↗";
       msg.append(a);
     }
   }
-  const githubUrl = r => `${SITE.repo}/issues/new?title=${encodeURIComponent(r.title)}&body=${encodeURIComponent(asMarkdown(r))}`;
+  const githubUrl = SITE.repo + "/issues/new";
 
 
   form.addEventListener("submit", async e => {
@@ -206,21 +222,30 @@
     const tab = tabs[submitted];
     if (tab.pending) return;
     const panel = form.querySelector(`.mode-fields[data-for="${submitted}"]`);
+    clearError();
     const bad = check();
     if (bad) {
-      tab.status = [bad.text, true];
+      tab.status = [""];
       renderStatus();
-      if (bad.el) {
-        bad.el.focus({ preventScroll: true });
-        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        bad.el.scrollIntoView({ behavior: reduce ? "instant" : "smooth", block: "center" });
+      const field = bad.el.closest(".field");
+      const error = document.createElement("p");
+      error.id = "fieldError";
+      error.className = "field-error";
+      error.setAttribute("role", "alert");
+      field.append(error);
+      error.textContent = bad.text;
+      const controls = bad.el.type === "radio" ? field.querySelectorAll('input[type="radio"]') : [bad.el];
+      for (const el of controls) {
+        el.setAttribute("aria-invalid", "true");
+        el.setAttribute("aria-describedby", error.id);
       }
+      bad.el.focus({ preventScroll: true });
+      field.scrollIntoView({ behavior: "instant", block: "center" });
       return;
     }
-    const r = { ...report(), mode: submitted };
+    const r = report();
     if (!key) {
-      window.open(githubUrl(r), "_blank", "noopener");
-      tab.status = ["เปิดหน้า GitHub ให้แล้ว กด Submit new issue เพื่อส่ง"];
+      tab.status = ["ช่องทางส่งตรงยังไม่พร้อมใช้งาน", true, githubUrl];
       return renderStatus();
     }
     panel.inert = tab.pending = true;
@@ -244,7 +269,7 @@
       if (mode === submitted) contact.value = "";
       tab.status = [submitted === "idea" ? "ส่งแล้ว ขอบคุณสำหรับไอเดียนะ 💚" : "ส่งแล้ว ขอบคุณมาก ๆ ที่ช่วยแจ้งนะ 🙏"];
     } catch (err) {
-      tab.status = ["ส่งไม่สำเร็จ ลองกดส่งอีกครั้งนะ", true, githubUrl(r)];
+      tab.status = ["ส่งไม่สำเร็จ ลองกดส่งอีกครั้งนะ", true, githubUrl];
     } finally {
       panel.inert = tab.pending = false;
       if (mode === submitted) renderStatus();

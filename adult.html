@@ -42,7 +42,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="assets/style.css?v=a3086506">
+<link rel="stylesheet" href="assets/style.css?v=3756e732">
 </head>
 <body>
 <header class="top">
@@ -59,7 +59,7 @@
   </div>
 </header>
 
-<div class="age-gate" id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageTitle" hidden>
+<dialog class="age-gate" id="ageGate" aria-labelledby="ageTitle">
   <div class="age-card">
     <span class="age-pill">18+</span>
     <h2 id="ageTitle">ยืนยันอายุก่อนเข้าชม</h2>
@@ -69,21 +69,9 @@
       <a class="btn" href="index.html">กลับหน้าแรก</a>
     </div>
   </div>
-</div>
-<script>
-(function(){
-  var g=document.getElementById("ageGate"),ok=document.getElementById("ageConfirm");
-  if(!g||!document.documentElement.classList.contains("age-locked"))return;
-  g.hidden=false;
-  ok&&ok.addEventListener("click",function(){
-    try{sessionStorage.setItem("adult_ok","1");}catch(e){}
-    document.documentElement.classList.remove("age-locked");
-    g.hidden=true;
-  });
-})();
-</script>
-
-<main>
+</dialog>
+<noscript><p class="wrap">กรุณาเปิด JavaScript เพื่อยืนยันอายุ หรือ <a href="index.html">กลับหน้าแรก</a></p></noscript>
+<main hidden inert tabindex="-1">
   <div class="wrap page-head">
     <h1>ม็อดเกม 18+</h1>
     <p>เกมในหน้านี้มีเนื้อหาสำหรับผู้ที่อายุ 18 ปีขึ้นไปเท่านั้น ต้องมีเกมแท้จาก Steam ก่อนนะ ม็อดนี้มีแค่คำแปล ไม่ได้แถมตัวเกม</p>
@@ -97,7 +85,7 @@
           <div class="top">
             <div class="side">
               <div class="shot"><picture class="wp"><source srcset="assets/cover-quickie.webp?v=015c58be" type="image/webp"><img src="assets/cover-quickie.jpg?v=f6c4df39" alt="ภาพปกเกม Quickie: A Love Hotel Story" width="460" height="215" fetchpriority="high"></picture></div>
-              <a class="store" data-store="quickie" href="#" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
+              <a class="store" data-store="quickie" href="https://store.steampowered.com/app/1517850/" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
             </div>
             <div class="body">
               <h3>Quickie: A Love Hotel Story</h3>
@@ -112,7 +100,7 @@
               </ul>
               <p class="note">เกมนี้สำหรับผู้ใหญ่ อายุ 18 ปีขึ้นไปเท่านั้น</p>
               <div class="actions">
-                <a class="btn primary" data-dl="quickie" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
+                <a class="btn primary" data-dl="quickie" href="https://github.com/OIL333/thai-mods/releases/download/quickie-v1.0.0/Quickie-ThaiMod-v1.0.0.zip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
                 <button class="btn" type="button" data-open="guide-quickie">วิธีติดตั้ง<svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
               </div>
               <p class="dl-meta" data-meta="quickie"></p>
@@ -137,7 +125,7 @@
           <div class="top">
             <div class="side">
               <div class="shot"><picture class="wp"><source srcset="assets/cover-kindredspirits.webp?v=ea6fd923" type="image/webp"><img src="assets/cover-kindredspirits.jpg?v=f94c11a9" alt="ภาพปกเกม Kindred Spirits on the Roof" width="460" height="215" loading="lazy"></picture></div>
-              <a class="store" data-store="kindredspirits" href="#" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
+              <a class="store" data-store="kindredspirits" href="https://store.steampowered.com/app/402620/" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
             </div>
             <div class="body">
               <h3>Kindred Spirits on the Roof (+ DLC: Full Chorus)</h3>
@@ -152,7 +140,7 @@
               </ul>
               <p class="note">เกมนี้สำหรับผู้ใหญ่ อายุ 18 ปีขึ้นไปเท่านั้น</p>
               <div class="actions">
-                <a class="btn primary" data-dl="kindredspirits" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
+                <a class="btn primary" data-dl="kindredspirits" href="https://github.com/OIL333/thai-mods/releases/download/kindredspirits-v1.0.1/KindredSpirits-ThaiMod-v1.0.1.zip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
                 <button class="btn" type="button" data-open="guide-kindredspirits">วิธีติดตั้ง<svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
               </div>
               <p class="dl-meta" data-meta="kindredspirits"></p>
@@ -177,7 +165,7 @@
           <div class="top">
             <div class="side">
               <div class="shot"><picture class="wp"><source srcset="assets/cover-vlover.webp?v=40954fcb" type="image/webp"><img src="assets/cover-vlover.jpg?v=45603deb" alt="ภาพปกเกม V-LOVER!" width="460" height="215" loading="lazy"></picture></div>
-              <a class="store" data-store="vlover" href="#" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
+              <a class="store" data-store="vlover" href="https://store.steampowered.com/app/3044740/" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
             </div>
             <div class="body">
               <h3>V-LOVER!</h3>
@@ -192,7 +180,7 @@
               </ul>
               <p class="note">เกมนี้สำหรับผู้ใหญ่ อายุ 18 ปีขึ้นไปเท่านั้น</p>
               <div class="actions">
-                <a class="btn primary" data-dl="vlover" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
+                <a class="btn primary" data-dl="vlover" href="https://github.com/OIL333/thai-mods/releases/download/vlover-v1.0.4/VLover-ThaiMod-v1.0.4.zip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
                 <button class="btn" type="button" data-open="guide-vlover">วิธีติดตั้ง<svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
               </div>
               <p class="dl-meta" data-meta="vlover"></p>
@@ -219,7 +207,7 @@
           <div class="top">
             <div class="side">
               <div class="shot"><picture class="wp"><source srcset="assets/cover-train45.webp?v=e2f56a17" type="image/webp"><img src="assets/cover-train45.jpg?v=1fce6528" alt="ภาพปกเกม Train45" width="460" height="215" loading="lazy"></picture></div>
-              <a class="store" data-store="train45" href="#" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
+              <a class="store" data-store="train45" href="https://store.steampowered.com/app/3711590/" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
             </div>
             <div class="body">
               <h3>Train45</h3>
@@ -234,7 +222,7 @@
               </ul>
               <p class="note">เกมนี้สำหรับผู้ใหญ่ อายุ 18 ปีขึ้นไปเท่านั้น</p>
               <div class="actions">
-                <a class="btn primary" data-dl="train45" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
+                <a class="btn primary" data-dl="train45" href="https://github.com/OIL333/thai-mods/releases/download/train45-v1.0.5/Train45-ThaiMod-v1.0.5.zip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
                 <button class="btn" type="button" data-open="guide-train45">วิธีติดตั้ง<svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
               </div>
               <p class="dl-meta" data-meta="train45"></p>
@@ -274,6 +262,44 @@
   </section>
 
 </main>
+<script>
+(() => {
+  const gate = document.getElementById("ageGate");
+  const main = document.querySelector("main");
+  const confirm = document.getElementById("ageConfirm");
+  const back = gate.querySelector("a");
+  function unlock() {
+    main.hidden = main.inert = false;
+    document.documentElement.classList.remove("age-locked");
+    if (gate.open) {
+      gate.close();
+      main.focus({ preventScroll: true });
+    }
+    const target = document.getElementById(location.hash.slice(1));
+    if (target && main.contains(target)) target.scrollIntoView();
+  }
+  if (!document.documentElement.classList.contains("age-locked")) return unlock();
+  gate.addEventListener("cancel", e => {
+    e.preventDefault();
+    location.replace(back.href);
+  });
+  // Fragment navigation can clear the initial focus after showModal().
+  window.addEventListener("load", () => {
+    if (gate.open && !gate.contains(document.activeElement)) back.focus();
+  }, { once: true });
+  document.addEventListener("keydown", e => {
+    if (!gate.open || e.key !== "Tab") return;
+    e.preventDefault();
+    (document.activeElement === confirm ? back : confirm).focus();
+  });
+  confirm.addEventListener("click", () => {
+    try { sessionStorage.setItem("adult_ok", "1"); } catch {}
+    unlock();
+  });
+  gate.showModal();
+  back.focus();
+})();
+</script>
 
 <footer>
   <div class="wrap">
@@ -295,7 +321,7 @@
   </div>
 </footer>
 
-<script src="assets/config.js?v=1090d30c"></script>
-<script src="assets/main.js?v=7b0bda92"></script>
+<script src="assets/config.js?v=045094df"></script>
+<script src="assets/main.js?v=0fc831e0"></script>
 </body>
 </html>

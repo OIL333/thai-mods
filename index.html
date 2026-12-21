@@ -84,7 +84,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="assets/style.css?v=a3086506">
+<link rel="stylesheet" href="assets/style.css?v=3756e732">
 </head>
 <body>
 <header class="top">
@@ -102,6 +102,7 @@
 </header>
 
 <main>
+  <noscript><p class="wrap">ดาวน์โหลดม็อดจากการ์ดเกมได้โดยตรง เปิด JavaScript เพื่อค้นหาและดูประวัติอัปเดต</p></noscript>
   <div class="hero">
     <div class="glyphs" aria-hidden="true"></div>
     <div class="wrap">
@@ -123,7 +124,7 @@
 
   <section id="mods">
     <div class="wrap">
-      <div class="queue-card compact" data-queue hidden></div>
+      <div class="queue-card compact" id="translation-queue" data-queue hidden></div>
       <h2>เกมที่มีภาษาไทยแล้ว</h2>
       <p class="lead">ต้องมีเกมแท้จาก Steam ก่อนนะ ม็อดนี้มีแค่คำแปล ไม่ได้แถมตัวเกม</p>
       <div class="mods">
@@ -133,7 +134,7 @@
           <div class="top">
             <div class="side">
               <div class="shot"><picture class="wp"><source srcset="assets/cover-mouthwashing.webp?v=b1624988" type="image/webp"><img src="assets/cover-mouthwashing.jpg?v=7887f4b5" alt="ภาพปกเกม Mouthwashing" width="460" height="215" fetchpriority="high"></picture></div>
-              <a class="store" data-store="mouthwashing" href="#" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
+              <a class="store" data-store="mouthwashing" href="https://store.steampowered.com/app/2475490/Mouthwashing/" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
             </div>
             <div class="body">
               <h3>Mouthwashing</h3>
@@ -146,7 +147,7 @@
                 <li>แปลข้อความ 1,478 รายการ รวมเมนูและภารกิจ พร้อมชื่อเรื่อง “เมาท์วอชชิง” และภาพข้อความสำคัญ 2 ภาพ</li>
               </ul>
               <div class="actions">
-                <a class="btn primary" data-dl="mouthwashing" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
+                <a class="btn primary" data-dl="mouthwashing" href="https://github.com/OIL333/thai-mods/releases/download/mouthwashing-v1.0.0/Mouthwashing-ThaiMod-v1.0.0.zip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
                 <button class="btn" type="button" data-open="guide-mouthwashing">วิธีติดตั้ง<svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
               </div>
               <p class="dl-meta" data-meta="mouthwashing"></p>
@@ -170,7 +171,7 @@
           <div class="top">
             <div class="side">
               <div class="shot"><picture class="wp"><source srcset="assets/cover-tevi.webp?v=7dbd02cc" type="image/webp"><img src="assets/cover-tevi.jpg?v=3bbbd1d7" alt="ภาพปกเกม TEVI" width="460" height="215" loading="lazy"></picture></div>
-              <a class="store" data-store="tevi" href="#" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
+              <a class="store" data-store="tevi" href="https://store.steampowered.com/app/2230650/" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
             </div>
             <div class="body">
               <h3>TEVI (+ DLC: Fauna Arcana)</h3>
@@ -183,7 +184,7 @@
                 <li>ใช้ได้ทั้งคนมีและไม่มี DLC แปลครบถึงหน้าคำเตือนและฉากเปิดเรื่อง โดยไม่แก้ไขไฟล์ต้นฉบับของเกม</li>
               </ul>
               <div class="actions">
-                <a class="btn primary" data-dl="tevi" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
+                <a class="btn primary" data-dl="tevi" href="https://github.com/OIL333/thai-mods/releases/download/tevi-v1.0.0/TEVI-ThaiMod-v1.0.0.zip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
                 <button class="btn" type="button" data-open="guide-tevi">วิธีติดตั้ง<svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
               </div>
               <p class="dl-meta" data-meta="tevi"></p>
@@ -207,7 +208,7 @@
           <div class="top">
             <div class="side">
               <div class="shot"><picture class="wp"><source srcset="assets/cover-helltaker.webp?v=0d07a588" type="image/webp"><img src="assets/cover-helltaker.jpg?v=2417446c" alt="ภาพปกเกม Helltaker" width="460" height="215"></picture></div>
-              <a class="store" data-store="helltaker" href="#" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
+              <a class="store" data-store="helltaker" href="https://store.steampowered.com/app/1289310/" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
             </div>
             <div class="body">
               <h3>Helltaker</h3>
@@ -220,7 +221,7 @@
                 <li>แปลครบตั้งแต่เมนู ฉากเปิดบท ไปจนถึงฉากจบทั้งหมด โหลดไปวางแล้วเล่นได้ทันทีไม่ต้องตั้งค่าเพิ่ม</li>
               </ul>
               <div class="actions">
-                <a class="btn primary" data-dl="helltaker" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
+                <a class="btn primary" data-dl="helltaker" href="https://github.com/OIL333/thai-mods/releases/download/helltaker-v1.0.2/Helltaker-ThaiMod-v1.0.2.zip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
                 <button class="btn" type="button" data-open="guide-helltaker">วิธีติดตั้ง<svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
               </div>
               <p class="dl-meta" data-meta="helltaker"></p>
@@ -243,7 +244,7 @@
           <div class="top">
             <div class="side">
               <div class="shot"><picture class="wp"><source srcset="assets/cover-undusted.webp?v=6b8fffe3" type="image/webp"><img src="assets/cover-undusted.jpg?v=fbd0a2e0" alt="ภาพปกเกม Undusted: Letters from the Past" width="460" height="215" fetchpriority="high"></picture></div>
-              <a class="store" data-store="undusted" href="#" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
+              <a class="store" data-store="undusted" href="https://store.steampowered.com/app/2891020/" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
             </div>
             <div class="body">
               <h3>Undusted: Letters from the Past</h3>
@@ -256,7 +257,7 @@
                 <li>ใช้ฟอนต์ลายมือไทย Mali Bold ให้ความรู้สึกอบอุ่นสบายตาเหมือนเปิดอ่านสมุดบันทึกจริง ๆ</li>
               </ul>
               <div class="actions">
-                <a class="btn primary" data-dl="undusted" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
+                <a class="btn primary" data-dl="undusted" href="https://github.com/OIL333/thai-mods/releases/download/undusted-v1.0.1/Undusted-ThaiMod-v1.0.1.zip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
                 <button class="btn" type="button" data-open="guide-undusted">วิธีติดตั้ง<svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
               </div>
               <p class="dl-meta" data-meta="undusted"></p>
@@ -279,7 +280,7 @@
           <div class="top">
             <div class="side">
               <div class="shot"><picture class="wp"><source srcset="assets/cover-lilgatorgame.webp?v=59b0a814" type="image/webp"><img src="assets/cover-lilgatorgame.jpg?v=c0846852" alt="ภาพปกเกม Lil Gator Game (+ DLC: In the Dark)" width="460" height="215" loading="lazy"></picture></div>
-              <a class="store" data-store="lilgatorgame" href="#" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
+              <a class="store" data-store="lilgatorgame" href="https://store.steampowered.com/app/1586800/" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
             </div>
             <div class="body">
               <h3>Lil Gator Game (+ DLC: In the Dark)</h3>
@@ -292,7 +293,7 @@
                 <li>ใช้ฟอนต์ลายมือน่ารักเข้ากับบรรยากาศการ์ตูนของเกม เล่นได้ครบทั้งเกมหลักและ DLC โดยไม่แก้ไขไฟล์ต้นฉบับ</li>
               </ul>
               <div class="actions">
-                <a class="btn primary" data-dl="lilgatorgame" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
+                <a class="btn primary" data-dl="lilgatorgame" href="https://github.com/OIL333/thai-mods/releases/download/lilgatorgame-v1.0.2/LilGatorGame-ThaiMod-v1.0.2.zip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
                 <button class="btn" type="button" data-open="guide-lilgatorgame">วิธีติดตั้ง<svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
               </div>
               <p class="dl-meta" data-meta="lilgatorgame"></p>
@@ -315,7 +316,7 @@
           <div class="top">
             <div class="side">
               <div class="shot"><picture class="wp"><source srcset="assets/cover-summerpocketsrb.webp?v=934ffc06" type="image/webp"><img src="assets/cover-summerpocketsrb.jpg?v=2b46747b" alt="ภาพปกเกม Summer Pockets REFLECTION BLUE" width="460" height="215" loading="lazy"></picture></div>
-              <a class="store" data-store="summerpocketsrb" href="#" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
+              <a class="store" data-store="summerpocketsrb" href="https://store.steampowered.com/app/3418570/" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
             </div>
             <div class="body">
               <h3>Summer Pockets REFLECTION BLUE</h3>
@@ -328,7 +329,7 @@
                 <li>แปลครบถึงเมนูวงกลม หน้าแกลเลอรี และคู่มือในเกมทั้ง 16 หน้า เล่นยาวได้ต่อเนื่องไม่ต้องสลับดูแปลนอกเกม</li>
               </ul>
               <div class="actions">
-                <a class="btn primary" data-dl="summerpocketsrb" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
+                <a class="btn primary" data-dl="summerpocketsrb" href="https://github.com/OIL333/thai-mods/releases/download/summerpocketsrb-v1.0.1/SummerPocketsRB-ThaiMod-v1.0.1.zip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
                 <button class="btn" type="button" data-open="guide-summerpocketsrb">วิธีติดตั้ง<svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
               </div>
               <p class="dl-meta" data-meta="summerpocketsrb"></p>
@@ -350,7 +351,7 @@
           <div class="top">
             <div class="side">
               <div class="shot"><picture class="wp"><source srcset="assets/cover-va11halla.webp?v=7c852657" type="image/webp"><img src="assets/cover-va11halla.jpg?v=9228ef05" alt="ภาพปกเกม VA-11 Hall-A: Cyberpunk Bartender Action" width="460" height="215" loading="lazy"></picture></div>
-              <a class="store" data-store="va11halla" href="#" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
+              <a class="store" data-store="va11halla" href="https://store.steampowered.com/app/447530/" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
             </div>
             <div class="body">
               <h3>VA-11 Hall-A: Cyberpunk Bartender Action</h3>
@@ -363,7 +364,7 @@
                 <li>หนังสือสูตรค็อกเทล BTC ทั้ง 24 สูตรและแอปในเกมอ่านเป็นไทยได้ทั้งหมด (คงชื่อเครื่องดื่มและส่วนผสม 5 ตัวเป็นอังกฤษให้ผสมง่ายตรงแผง)</li>
               </ul>
               <div class="actions">
-                <a class="btn primary" data-dl="va11halla" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
+                <a class="btn primary" data-dl="va11halla" href="https://github.com/OIL333/thai-mods/releases/download/va11halla-v1.0.1/VA11HallA-ThaiMod-v1.0.1.zip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
                 <button class="btn" type="button" data-open="guide-va11halla">วิธีติดตั้ง<svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
               </div>
               <p class="dl-meta" data-meta="va11halla"></p>
@@ -385,7 +386,7 @@
           <div class="top">
             <div class="side">
               <div class="shot"><picture class="wp"><source srcset="assets/cover-ijwtbs.webp?v=9adb9b5d" type="image/webp"><img src="assets/cover-ijwtbs.jpg?v=705e66f6" alt="ภาพปกเกม I Just Want to be Single!! - Season One" width="460" height="215" loading="lazy"></picture></div>
-              <a class="store" data-store="ijwtbs" href="#" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
+              <a class="store" data-store="ijwtbs" href="https://store.steampowered.com/app/1703610/" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
             </div>
             <div class="body">
               <h3>I Just Want to be Single!! - Season One</h3>
@@ -398,7 +399,7 @@
                 <li>สลับภาษา EN / ไทย ได้จากมุมหน้าเมนูหลักทันที (มินิเกมพิมพ์คำคงภาษาอังกฤษตามระบบคีย์บอร์ดของเกม)</li>
               </ul>
               <div class="actions">
-                <a class="btn primary" data-dl="ijwtbs" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
+                <a class="btn primary" data-dl="ijwtbs" href="https://github.com/OIL333/thai-mods/releases/download/ijwtbs-v1.0.0/IJWTBS-ThaiMod-v1.0.0.zip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
                 <button class="btn" type="button" data-open="guide-ijwtbs">วิธีติดตั้ง<svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
               </div>
               <p class="dl-meta" data-meta="ijwtbs"></p>
@@ -423,7 +424,7 @@
           <div class="top">
             <div class="side">
               <div class="shot"><picture class="wp"><source srcset="assets/cover-aeruta.webp?v=acdf1ca0" type="image/webp"><img src="assets/cover-aeruta.jpg?v=8bfc33c3" alt="ภาพปกเกม Aeruta" width="460" height="215" loading="lazy"></picture></div>
-              <a class="store" data-store="aeruta" href="#" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
+              <a class="store" data-store="aeruta" href="https://store.steampowered.com/app/2286780/" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
             </div>
             <div class="body">
               <h3>Aeruta</h3>
@@ -436,7 +437,7 @@
                 <li>รองรับเนื้อหาอัปเดตบ่อน้ำพุร้อนและเทศกาลแพตตี้ครบถ้วน จัดฟอนต์ให้อ่านง่ายเข้ากับงานภาพพิกเซลอาร์ตของเกม</li>
               </ul>
               <div class="actions">
-                <a class="btn primary" data-dl="aeruta" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
+                <a class="btn primary" data-dl="aeruta" href="https://github.com/OIL333/thai-mods/releases/download/aeruta-v1.1.1/Aeruta-ThaiMod-v1.1.1.zip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
                 <button class="btn" type="button" data-open="guide-aeruta">วิธีติดตั้ง<svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
               </div>
               <p class="dl-meta" data-meta="aeruta"></p>
@@ -463,7 +464,7 @@
           <div class="top">
             <div class="side">
               <div class="shot"><picture class="wp"><source srcset="assets/cover-nijichizu.webp?v=335f1138" type="image/webp"><img src="assets/cover-nijichizu.jpg?v=383bc261" alt="ภาพปกเกม Love Live! Nijigasaki High School Idol Club TOKIMEKI Roadmap to the Future" width="460" height="215" loading="lazy"></picture></div>
-              <a class="store" data-store="nijichizu" href="#" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
+              <a class="store" data-store="nijichizu" href="https://store.steampowered.com/app/3213690/" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
             </div>
             <div class="body">
               <h3>Love Live! Nijigasaki High School Idol Club TOKIMEKI Roadmap to the Future</h3>
@@ -476,7 +477,7 @@
                 <li>เมนู หน้าโปรไฟล์ และแผนที่เป็นภาษาไทยทั้งหมด ตามเนื้อเรื่องและกิจกรรมของเมมเบอร์แต่ละคนได้สบายตา</li>
               </ul>
               <div class="actions">
-                <a class="btn primary" data-dl="nijichizu" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
+                <a class="btn primary" data-dl="nijichizu" href="https://github.com/OIL333/thai-mods/releases/download/nijichizu-v1.0.5/Nijichizu-ThaiMod-v1.0.5.zip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
                 <button class="btn" type="button" data-open="guide-nijichizu">วิธีติดตั้ง<svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
               </div>
               <p class="dl-meta" data-meta="nijichizu"></p>
@@ -503,7 +504,7 @@
           <div class="top">
             <div class="side">
               <div class="shot"><picture class="wp"><source srcset="assets/cover-yohanuma.webp?v=ddbcf2f2" type="image/webp"><img src="assets/cover-yohanuma.jpg?v=a4adfadc" alt="ภาพปกเกม Yohane the Parhelion - NUMAZU in the MIRAGE -" width="460" height="215" loading="lazy"></picture></div>
-              <a class="store" data-store="yohanuma" href="#" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
+              <a class="store" data-store="yohanuma" href="https://store.steampowered.com/app/2459750/" target="_blank" rel="noopener">ดูเกมนี้บน Steam ↗</a>
             </div>
             <div class="body">
               <h3>Yohane the Parhelion - NUMAZU in the MIRAGE -</h3>
@@ -516,7 +517,7 @@
                 <li>จัดวางข้อความสกิลและเอฟเฟกต์การ์ดให้อ่านง่ายทันใจระหว่างต่อสู้ โดยไม่แก้ไขไฟล์ต้นฉบับของเกม</li>
               </ul>
               <div class="actions">
-                <a class="btn primary" data-dl="yohanuma" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
+                <a class="btn primary" data-dl="yohanuma" href="https://github.com/OIL333/thai-mods/releases/download/yohanuma-v1.0.8/Yohanuma-ThaiMod-v1.0.8.zip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.6-4.6M12 15l4.6-4.6M5 19.5h14"/></svg>ดาวน์โหลด</a>
                 <button class="btn" type="button" data-open="guide-yohanuma">วิธีติดตั้ง<svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
               </div>
               <p class="dl-meta" data-meta="yohanuma"></p>
@@ -618,7 +619,7 @@
   </div>
 </footer>
 
-<script src="assets/config.js?v=1090d30c"></script>
-<script src="assets/main.js?v=7b0bda92"></script>
+<script src="assets/config.js?v=045094df"></script>
+<script src="assets/main.js?v=0fc831e0"></script>
 </body>
 </html>

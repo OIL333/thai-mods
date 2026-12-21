@@ -1119,7 +1119,14 @@
           a.textContent = (o.m.adult ? "อยู่ในหน้าม็อดเกม 18+: " : "อยู่ในหน้าหลัก: ") + (o.m.short || o.m.name) + " →";
           btns.append(a);
         }
-        if (q) {
+        const queued = q && (SITE.queue || []).find(game => norm(game.name) === q);
+        if (queued) {
+          const link = document.createElement("a");
+          link.href = "index.html#translation-queue";
+          link.className = "btn";
+          link.textContent = queued.name + " อยู่ในคิวแปล →";
+          btns.append(link);
+        } else if (q && !cross.length && !index.some(item => item.hay.includes(q))) {
           const req = document.createElement("a");
           req.className = (cross.length || activeGenre) ? "btn" : "btn primary";
           req.href = "report.html?type=idea&gameName=" + encodeURIComponent(raw.trim());
@@ -1473,8 +1480,9 @@
     const p = new Promise(resolve => {
       const im = new Image();
       im.decoding = "async";
-      im.onload = () => (im.decode ? im.decode().then(() => resolve(url), () => resolve(url)) : resolve(url));
-      im.onerror = () => resolve(url);
+      const failed = () => { cache.delete(url); resolve(null); };
+      im.onload = () => im.decode ? im.decode().then(() => resolve(url), failed) : resolve(url);
+      im.onerror = failed;
       im.src = url;
     });
     cache.set(url, p);
@@ -1517,21 +1525,42 @@
       ),
     ];
   };
+  const error = document.createElement("div");
+  error.className = "ba-error";
+  error.hidden = true;
+  error.setAttribute("role", "status");
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.className = "btn";
+  retry.textContent = "ลองอีกครั้ง";
+  picksEl.after(error);
+  async function loadCover(jpg, webp) {
+    return (supportsWebp && await preload(webp)) || preload(jpg);
+  }
   function selectItem(it) {
     const mySeq = ++seq;
-    dlBtn.href = it.href;
-    titleEl.textContent = it.name;
-    for (const b of btns) b.setAttribute("aria-pressed", String(b.dataset.id === it.id));
-    const thUrl = pickUrl(it.thSrc, it.thWebp);
-    const enUrl = it.enSrc === initialOriginal.split("?")[0] ? initialOriginal : pickUrl(it.enSrc, it.enWebp);
-    const alreadyReady = imgAfter.getAttribute("data-loaded") === thUrl && imgBefore.getAttribute("data-loaded") === enUrl;
-    if (alreadyReady) {
-      stage.classList.remove("loading");
-      return;
-    }
+    error.hidden = true;
     stage.classList.add("loading");
-    Promise.all([preload(thUrl), preload(enUrl)]).then(() => {
-      if (mySeq !== seq) return; // user already clicked another game — discard stale load
+    stage.setAttribute("aria-busy", "true");
+    const original = it.enSrc === initialOriginal.split("?")[0] ? initialOriginal : it.enSrc;
+    Promise.all([loadCover(it.thSrc, it.thWebp),
+      original === initialOriginal ? preload(original) : loadCover(original, it.enWebp)
+    ]).then(([thUrl, enUrl]) => {
+      if (mySeq !== seq) return;
+      stage.classList.remove("loading");
+      stage.setAttribute("aria-busy", "false");
+      if (!thUrl || !enUrl) {
+        if (!initialized) stage.style.visibility = "hidden";
+        retry.onclick = () => selectItem(it);
+        error.hidden = false;
+        error.replaceChildren("โหลดปก " + it.name + " ไม่สำเร็จ ", retry);
+        return;
+      }
+      stage.style.visibility = "";
+      dlBtn.href = it.href;
+      titleEl.textContent = it.name;
+      for (const b of btns) b.setAttribute("aria-pressed", String(b.dataset.id === it.id));
+      if (imgAfter.dataset.loaded === thUrl && imgBefore.dataset.loaded === enUrl) return;
       const doAnim = initialized;
       initialized = true;
       imgAfter.src = thUrl;
@@ -1551,7 +1580,6 @@
       imgBefore.src = enUrl;
       imgBefore.setAttribute("data-loaded", enUrl);
       imgBefore.alt = `ปก ${it.name} ต้นฉบับภาษาอังกฤษ`;
-      stage.classList.remove("loading");
       if (doAnim) animateSwap();
     });
   }
