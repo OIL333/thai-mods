@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-23T18:59:06Z",
-  "changedAt": "2026-12-18T05:20:58Z",
+  "checkedAt": "2026-12-24T06:01:48Z",
+  "changedAt": "2026-12-24T06:01:48Z",
   "games": {
     "yohanuma": {
       "appid": 2459750,
@@ -32,8 +32,8 @@
     },
     "aeruta": {
       "appid": 2286780,
-      "build": "27221742",
-      "updated": 1796868627,
+      "build": "27403679",
+      "updated": 1798081169,
       "price": {
         "final": "฿400"
       }
