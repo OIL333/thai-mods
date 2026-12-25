@@ -196,6 +196,7 @@ window.SITE = {
   // store = หน้า Steam (กดที่ชื่อเกมแล้วเปิดแท็บใหม่ · เกม 18+ ในหน้าแรกจะพาไปหน้า 18+ แทน)
   queue: [
     { name: "A Hat in Time", adult: false, status: "planned", store: "https://store.steampowered.com/app/253230/" },
+    { name: "The seven days i spent with you", adult: false, status: "planned", store: "https://store.steampowered.com/app/3946810/" },
   ],
   donate: {
     // เฉพาะยอดที่ตรวจแล้วและข้อความที่เจ้าของยินยอมให้เผยแพร่โดยไม่ระบุชื่อ
