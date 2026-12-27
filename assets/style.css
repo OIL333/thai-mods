@@ -1051,6 +1051,12 @@ picture.wp { display: contents; }
 }
 .st-sale s { color: color-mix(in srgb, var(--muted) 80%, var(--text)); font-weight: 500; font-size: .78rem; text-decoration-thickness: 1.5px; }
 .st-sale strong { color: var(--ok); font-weight: 700; }
+@media (max-width: 480px) {
+  .store { font-size: .84rem; gap: 5px; padding: 9px 10px; }
+  .st-sale, .st-price { font-size: .78rem; gap: 4px; }
+  .st-sale b { font-size: .74rem; padding: 1px 5px; }
+  .st-sale s { font-size: .74rem; }
+}
 
 .mode button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
 .mode button .ico { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -1366,7 +1372,9 @@ main[hidden], .age-gate:not([open]) { display: none !important; }
 @media (max-width: 640px), (pointer: coarse) {
   header.top .toggle { width: 44px; min-width: 44px; height: 44px; }
   .dl-meta a { display: inline-flex; align-items: center; min-height: 44px; }
-  .badge.build-btn, .genre-chip, .sort-toggle button, .btn, .qr-act, .ba-pick, .mode button { min-height: 44px; }
+  .genre-chip, .sort-toggle button, .btn, .qr-act, .ba-pick, .mode button { min-height: 44px; }
+  .badge.build-btn { position: relative; }
+  .badge.build-btn::after { content: ""; position: absolute; inset: -9px -4px; }
   .search-clear { width: 44px; height: 44px; right: 2px; }
   .search-count { right: 48px; }
   .search-box.has-count input { padding-right: 156px; }
