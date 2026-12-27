@@ -859,14 +859,14 @@
     const sortPill = document.createElement("span");
     sortPill.className = "sort-pill";
     sortPill.setAttribute("aria-hidden", "true");
-    const btnLatest = document.createElement("button");
-    btnLatest.type = "button";
-    btnLatest.textContent = "เพิ่มล่าสุด";
-    btnLatest.setAttribute("aria-pressed", "true");
     const btnUpdated = document.createElement("button");
     btnUpdated.type = "button";
     btnUpdated.textContent = "อัปเดตล่าสุด";
-    btnUpdated.setAttribute("aria-pressed", "false");
+    btnUpdated.setAttribute("aria-pressed", "true");
+    const btnLatest = document.createElement("button");
+    btnLatest.type = "button";
+    btnLatest.textContent = "เพิ่มล่าสุด";
+    btnLatest.setAttribute("aria-pressed", "false");
     const btnPopular = document.createElement("button");
     btnPopular.type = "button";
     btnPopular.textContent = "ยอดนิยม";
@@ -876,7 +876,7 @@
     btnAZ.type = "button";
     btnAZ.textContent = "A–Z";
     btnAZ.setAttribute("aria-pressed", "false");
-    sortBox.append(sortPill, btnLatest, btnUpdated, btnPopular, btnAZ);
+    sortBox.append(sortPill, btnUpdated, btnLatest, btnPopular, btnAZ);
 
     sBox.append(countEl); // inside the search box: showing it must not re-wrap the row (it used to push the chips down)
     sRow.append(sBox, sortBox);
@@ -917,7 +917,7 @@
       }
     }
 
-    const sortBtns = { latest: btnLatest, updated: btnUpdated, popular: btnPopular, az: btnAZ };
+    const sortBtns = { updated: btnUpdated, latest: btnLatest, popular: btnPopular, az: btnAZ };
     function syncPill(activeBtn, instant) {
       if (!activeBtn || !activeBtn.offsetWidth) return;
       if (instant) sortPill.style.transition = "none";
@@ -925,13 +925,13 @@
       sortPill.style.transform = `translateX(${activeBtn.offsetLeft - 3}px)`;
       if (instant) { void sortPill.offsetWidth; sortPill.style.transition = ""; }
     }
-    requestAnimationFrame(() => syncPill(btnLatest, true));
+    requestAnimationFrame(() => syncPill(sortBtns[curSort], true));
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => syncPill(sortBtns[curSort], true));
     }
     window.addEventListener("resize", () => syncPill(sortBtns[curSort], true));
 
-    let curSort = "latest";
+    let curSort = "updated";
     const origOrder = modCards.map((card, idx) => ({
       id: card.id,
       idx,
@@ -997,10 +997,14 @@
     btnUpdated.addEventListener("click", () => applySort("updated"));
     btnPopular.addEventListener("click", () => applySort("popular"));
     btnAZ.addEventListener("click", () => applySort("az"));
-    try {
-      const savedSort = sessionStorage.getItem("tt-sort");
-      if (savedSort && sortBtns[savedSort] && !sortBtns[savedSort].hidden) applySort(savedSort, true);
-    } catch {}
+    {
+      let initSort = "updated";
+      try {
+        const savedSort = sessionStorage.getItem("tt-sort");
+        if (savedSort && sortBtns[savedSort] && !sortBtns[savedSort].hidden) initSort = savedSort;
+      } catch {}
+      applySort(initSort, true);
+    }
     onLiveReleases = () => {
       if (hasLiveDownloads && btnPopular.hidden) {
         btnPopular.hidden = false;
