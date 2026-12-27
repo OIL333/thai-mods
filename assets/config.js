@@ -78,7 +78,7 @@ window.SITE = {
       genres: ["Action", "Cozy / ผ่อนคลาย"],
       added: "2026-11-16", lines: 9270, gameVer: "1.3.0", build: "27221742", size: 35131019, date: "2026-12-11",
       store: "https://store.steampowered.com/app/2286780/",
-      notice: "",
+      notice: "เกมอัปเดตเมื่อ 24 ธ.ค. 2026 ม็อดยังไม่ได้ทดสอบกับเวอร์ชันนี้ ถ้าเจอปัญหาแจ้งได้ที่หน้าแจ้งปัญหา",
     },
     vlover: {
       version: "1.0.4", tag: "vlover-v1.0.4", file: "VLover-ThaiMod-v1.0.4.zip",
