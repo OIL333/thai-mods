@@ -724,6 +724,7 @@ footer p { margin: 0; }
 .adult-link b { display: block; font-family: "Mitr", sans-serif; font-weight: 500; }
 .adult-link small { color: var(--muted); font-size: .88rem; }
 .adult-link .arrow { margin-left: auto; color: var(--muted); font-size: 1.3rem; transition: color .2s; }
+.adult-link.general-link .arrow { margin-left: 0; margin-right: auto; }
 .covers-link { margin-top: 14px; }
 /* translation queue card (main.js renders SITE.queue into [data-queue]) */
 .queue-card { margin-top: 28px; padding: 16px 20px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); }
