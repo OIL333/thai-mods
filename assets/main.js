@@ -938,6 +938,7 @@
       card,
       chip: strip.querySelector(`a[href="#${card.id}"]`),
       key: ((SITE.mods[card.id] && SITE.mods[card.id].name) || card.id).toLowerCase(),
+      fallbackDate: Date.parse((SITE.mods[card.id] && SITE.mods[card.id].date) || "") || 0,
     }));
     // Keep each new result in its own slot, even when it moved several rows.
     function animateResult(el, dx, dy) {
@@ -970,12 +971,13 @@
     function applySort(mode, force) {
       if (mode === curSort && !force) return;
       curSort = mode;
+      try { sessionStorage.setItem("tt-sort", mode); } catch {}
       for (const [k, b] of Object.entries(sortBtns)) b.setAttribute("aria-pressed", String(k === mode));
       syncPill(sortBtns[mode], motion.matches || Boolean(force));
       const ordered = mode === "az"
         ? [...origOrder].sort((a, b) => a.key.localeCompare(b.key, "en"))
         : mode === "updated"
-          ? [...origOrder].sort((a, b) => ((liveUpdated[b.id] || 0) - (liveUpdated[a.id] || 0)) || (a.idx - b.idx))
+          ? [...origOrder].sort((a, b) => (((liveUpdated[b.id] || b.fallbackDate) - (liveUpdated[a.id] || a.fallbackDate)) || (a.idx - b.idx)))
           : mode === "popular"
             ? [...origOrder].sort((a, b) => ((liveDownloads[b.id] || 0) - (liveDownloads[a.id] || 0)) || (a.idx - b.idx))
             : origOrder;
@@ -995,6 +997,10 @@
     btnUpdated.addEventListener("click", () => applySort("updated"));
     btnPopular.addEventListener("click", () => applySort("popular"));
     btnAZ.addEventListener("click", () => applySort("az"));
+    try {
+      const savedSort = sessionStorage.getItem("tt-sort");
+      if (savedSort && sortBtns[savedSort] && !sortBtns[savedSort].hidden) applySort(savedSort, true);
+    } catch {}
     onLiveReleases = () => {
       if (hasLiveDownloads && btnPopular.hidden) {
         btnPopular.hidden = false;
