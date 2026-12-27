@@ -997,14 +997,6 @@
     btnUpdated.addEventListener("click", () => applySort("updated"));
     btnPopular.addEventListener("click", () => applySort("popular"));
     btnAZ.addEventListener("click", () => applySort("az"));
-    {
-      let initSort = "updated";
-      try {
-        const savedSort = sessionStorage.getItem("tt-sort");
-        if (savedSort && sortBtns[savedSort] && !sortBtns[savedSort].hidden) initSort = savedSort;
-      } catch {}
-      applySort(initSort, true);
-    }
     onLiveReleases = () => {
       if (hasLiveDownloads && btnPopular.hidden) {
         btnPopular.hidden = false;
@@ -1019,6 +1011,15 @@
     tools.append(strip);
 
     modsGrid.before(tools);
+    {
+      let initSort = "updated";
+      try {
+        const savedSort = sessionStorage.getItem("tt-sort");
+        if (savedSort && sortBtns[savedSort] && !sortBtns[savedSort].hidden) initSort = savedSort;
+      } catch {}
+      applySort(initSort, true);
+      requestAnimationFrame(() => syncPill(sortBtns[curSort], true));
+    }
 
     // Empty search state
     const emptyBox = document.createElement("div");

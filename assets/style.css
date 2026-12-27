@@ -1076,8 +1076,8 @@ picture.wp { display: contents; }
 .sort-toggle button[hidden] { display: none; }
 .genre-bar {
   display: flex; flex-wrap: nowrap; align-items: center; gap: 6px;
-  margin-top: -2px; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none;
-  padding-bottom: 2px;
+  margin-top: -4px; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none;
+  padding: 2px 0;
 }
 .genre-bar::-webkit-scrollbar { display: none; }
 .genre-chip {
