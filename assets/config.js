@@ -170,6 +170,16 @@ window.SITE = {
       store: "https://store.steampowered.com/app/1517850/",
       notice: "",
     },
+    sevendays: {
+      version: "1.0.0", tag: "sevendays-v1.0.0", file: "SevenDays-ThaiMod-v1.0.0.zip",
+      name: "The seven days i spent with you",
+      short: "The seven days", adult: false,
+      aliases: ["เจ็ดวันที่ฉันอยู่กับเธอ", "7 วัน", "เจ็ดวัน", "seven days", "ชิโร", "shiro"],
+      genres: ["Visual Novel"],
+      added: "2026-12-27", lines: 2089, gameVer: "", build: "26266381", size: 1610003, date: "2026-12-27",
+      store: "https://store.steampowered.com/app/3946810/",
+      notice: "",
+    },
     mouthwashing: {
       version: "1.0.0", tag: "mouthwashing-v1.0.0", file: "Mouthwashing-ThaiMod-v1.0.0.zip",
       name: "Mouthwashing",
@@ -196,7 +206,6 @@ window.SITE = {
   // store = หน้า Steam (กดที่ชื่อเกมแล้วเปิดแท็บใหม่ · เกม 18+ ในหน้าแรกจะพาไปหน้า 18+ แทน)
   queue: [
     { name: "A Hat in Time", adult: false, status: "planned", store: "https://store.steampowered.com/app/253230/" },
-    { name: "The seven days i spent with you", adult: false, status: "planned", store: "https://store.steampowered.com/app/3946810/" },
   ],
   donate: {
     // เฉพาะยอดที่ตรวจแล้วและข้อความที่เจ้าของยินยอมให้เผยแพร่โดยไม่ระบุชื่อ

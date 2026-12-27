@@ -10,6 +10,7 @@
 
 | เกมและวิธีติดตั้ง | เวอร์ชันและไฟล์แจก |
 |---|---|
+| [The seven days i spent with you](https://oil333.github.io/thai-mods/#sevendays) | [v1.0.0](https://github.com/OIL333/thai-mods/releases/tag/sevendays-v1.0.0) |
 | [TEVI (+ DLC: Fauna Arcana)](https://oil333.github.io/thai-mods/#tevi) | [v1.0.0](https://github.com/OIL333/thai-mods/releases/tag/tevi-v1.0.0) |
 | [Mouthwashing](https://oil333.github.io/thai-mods/#mouthwashing) | [v1.0.0](https://github.com/OIL333/thai-mods/releases/tag/mouthwashing-v1.0.0) |
 | [Helltaker](https://oil333.github.io/thai-mods/#helltaker) | [v1.0.2](https://github.com/OIL333/thai-mods/releases/tag/helltaker-v1.0.2) |
