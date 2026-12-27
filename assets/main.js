@@ -929,6 +929,9 @@
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => syncPill(sortBtns[curSort], true));
     }
+    if (typeof ResizeObserver === "function") {
+      new ResizeObserver(() => syncPill(sortBtns[curSort], true)).observe(sortBox);
+    }
     window.addEventListener("resize", () => syncPill(sortBtns[curSort], true));
 
     let curSort = "updated";
