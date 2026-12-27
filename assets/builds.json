@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-27T05:43:33Z",
-  "changedAt": "2026-12-24T06:01:48Z",
+  "checkedAt": "2026-12-27T08:39:12Z",
+  "changedAt": "2026-12-27T08:39:12Z",
   "games": {
     "yohanuma": {
       "appid": 2459750,
@@ -124,6 +124,16 @@
         "final": "฿160",
         "discount": 60,
         "initial": "฿400"
+      }
+    },
+    "sevendays": {
+      "appid": 3946810,
+      "build": "26266381",
+      "updated": 1793280129,
+      "price": {
+        "final": "฿42.40",
+        "discount": 20,
+        "initial": "฿53"
       }
     },
     "mouthwashing": {
