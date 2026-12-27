@@ -262,7 +262,7 @@ section .lead { color: var(--muted); margin: 0 0 28px; }
 .mod .body { padding: 22px 24px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 @media (max-width: 480px) { .mod .body { padding: 18px 16px; } }
 .mod h3 { margin: 0; font-size: 1.35rem; }
-.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .badge { font-size: .78rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
 .badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
 .badge.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, transparent); }
