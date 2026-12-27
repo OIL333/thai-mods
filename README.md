@@ -12,7 +12,7 @@
 |---|---|
 | [The seven days i spent with you](https://oil333.github.io/thai-mods/#sevendays) | [v1.0.0](https://github.com/OIL333/thai-mods/releases/tag/sevendays-v1.0.0) |
 | [TEVI (+ DLC: Fauna Arcana)](https://oil333.github.io/thai-mods/#tevi) | [v1.0.0](https://github.com/OIL333/thai-mods/releases/tag/tevi-v1.0.0) |
-| [Mouthwashing](https://oil333.github.io/thai-mods/#mouthwashing) | [v1.0.0](https://github.com/OIL333/thai-mods/releases/tag/mouthwashing-v1.0.0) |
+| [Mouthwashing](https://oil333.github.io/thai-mods/#mouthwashing) | [v1.1.0](https://github.com/OIL333/thai-mods/releases/tag/mouthwashing-v1.1.0) |
 | [Helltaker](https://oil333.github.io/thai-mods/#helltaker) | [v1.0.2](https://github.com/OIL333/thai-mods/releases/tag/helltaker-v1.0.2) |
 | [Undusted: Letters from the Past](https://oil333.github.io/thai-mods/#undusted) | [v1.0.1](https://github.com/OIL333/thai-mods/releases/tag/undusted-v1.0.1) |
 | [Lil Gator Game (+ DLC: In the Dark)](https://oil333.github.io/thai-mods/#lilgatorgame) | [v1.0.2](https://github.com/OIL333/thai-mods/releases/tag/lilgatorgame-v1.0.2) |
