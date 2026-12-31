@@ -1617,3 +1617,140 @@
   setPos(50);
 
 })();
+
+/* Enlarged cover view: game cards on index/adult, and the selected cover on covers.html */
+(function () {
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const ZOOM = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>';
+  const ARROW = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  let box, img, cap, count, prev, next, list = [], at = 0, opener = null, seq = 0, closing = 0;
+
+  function build() {
+    box = document.createElement("dialog");
+    box.className = "lb";
+    box.setAttribute("aria-labelledby", "lbCap");
+    box.innerHTML =
+      '<div class="lb-shade" data-lb-close></div>' +
+      '<figure class="lb-fig"><img class="lb-img" alt="">' +
+      '<figcaption><span id="lbCap" aria-live="polite"></span><span class="lb-count"></span></figcaption></figure>' +
+      `<button type="button" class="lb-btn lb-prev" aria-label="ภาพก่อนหน้า">${ARROW("M15 5l-7 7 7 7")}</button>` +
+      `<button type="button" class="lb-btn lb-next" aria-label="ภาพถัดไป">${ARROW("M9 5l7 7-7 7")}</button>` +
+      `<button type="button" class="lb-btn lb-close" data-lb-close aria-label="ปิดภาพขยาย">${ARROW("M6 6l12 12M18 6L6 18")}</button>`;
+    img = box.querySelector(".lb-img");
+    cap = box.querySelector("#lbCap");
+    count = box.querySelector(".lb-count");
+    prev = box.querySelector(".lb-prev");
+    next = box.querySelector(".lb-next");
+    prev.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
+    box.addEventListener("click", e => { if (e.target.closest("[data-lb-close]")) close(); });
+    box.addEventListener("cancel", e => { e.preventDefault(); close(); });
+    box.addEventListener("close", () => {
+      clearTimeout(closing);
+      closing = 0;
+      seq++;
+      box.classList.remove("closing");
+      document.body.style.overflow = "";
+      opener?.focus({ preventScroll: true });
+    });
+    box.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft") step(-1);
+      else if (e.key === "ArrowRight") step(1);
+      else return;
+      e.preventDefault();
+    });
+    // one-finger horizontal swipe; pinch zoom stays with the browser
+    let x = null, y = 0;
+    box.addEventListener("touchstart", e => {
+      x = e.touches.length === 1 ? e.touches[0].clientX : null;
+      y = e.touches[0].clientY;
+    }, { passive: true });
+    box.addEventListener("touchend", e => {
+      if (x === null || (window.visualViewport?.scale || 1) > 1.05) return;
+      const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+      x = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    document.body.append(box);
+  }
+  function show(i) {
+    at = (i + list.length) % list.length;
+    const it = list[at], mine = ++seq;
+    img.width = it.w;
+    img.height = it.h;
+    img.style.setProperty("--w", it.w);
+    img.style.setProperty("--ratio", it.w / it.h);
+    img.alt = it.alt;
+    img.src = it.small;
+    cap.textContent = it.name;
+    count.textContent = list.length > 1 ? `${at + 1} / ${list.length}` : "";
+    if (it.big && it.big !== it.small) {
+      const full = new Image();
+      full.onload = () => { if (mine === seq) img.src = it.big; };
+      full.src = it.big;
+    }
+  }
+  function step(d) {
+    if (list.length < 2 || closing) return;
+    show(at + d);
+    if (!motion.matches && img.animate) img.animate(
+      [{ opacity: .3, transform: `translateX(${d * 18}px)` }, { opacity: 1, transform: "none" }],
+      { duration: 180, easing: "cubic-bezier(.2,.7,.2,1)" });
+  }
+  function open(items, i, from) {
+    if (!box) build();
+    if (box.open || !items.length) return;
+    list = items;
+    opener = from;
+    prev.hidden = next.hidden = list.length < 2;
+    show(Math.max(0, i));
+    document.body.style.overflow = "hidden";
+    box.showModal();
+    box.querySelector(".lb-close").focus({ preventScroll: true });
+  }
+  function close() {
+    if (!box.open || closing) return;
+    if (motion.matches) return box.close();
+    box.classList.add("closing");
+    closing = setTimeout(() => box.close(), 150);
+  }
+
+  // game cards: the visible cards, in the order shown
+  const shots = [...document.querySelectorAll(".mod .shot")];
+  for (const shot of shots) {
+    const pic = shot.querySelector("img");
+    const name = shot.closest(".mod").querySelector("h3")?.textContent.trim() || pic.alt;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "shot-zoom";
+    b.setAttribute("aria-label", `ดูภาพปก ${name} ขนาดใหญ่`);
+    b.innerHTML = `<span>${ZOOM}</span>`;
+    b.addEventListener("click", () => {
+      const seen = [...document.querySelectorAll(".mod .shot")].filter(s => s.offsetParent !== null);
+      open(seen.map(s => {
+        const p = s.querySelector("img");
+        return { name: s.closest(".mod").querySelector("h3")?.textContent.trim() || p.alt, alt: p.alt, small: p.currentSrc || p.src, w: 920, h: 430 };
+      }), seen.indexOf(shot), b);
+    });
+    shot.append(b);
+  }
+
+  // covers.html: opens on the game picked in the comparison
+  const actions = document.querySelector("[data-cover-compare] .ba-actions");
+  if (actions) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn ba-zoom";
+    b.innerHTML = `${ZOOM}ดูปกขนาดใหญ่`;
+    b.addEventListener("click", () => {
+      const items = [...document.querySelectorAll(".cover-pick")].map(a => {
+        const p = a.querySelector("img");
+        const id = (p.getAttribute("src").match(/steamcover-([a-z0-9]+)\./i) || [])[1];
+        return { id, name: a.querySelector(".name").textContent.trim(), alt: p.alt, small: p.currentSrc || p.src, big: `assets/coverbig-${id}.webp`, w: 600, h: 900 };
+      });
+      const id = document.querySelector('.ba-pick[aria-pressed="true"]')?.dataset.id;
+      open(items, items.findIndex(x => x.id === id), b);
+    });
+    actions.append(b);
+  }
+})();
