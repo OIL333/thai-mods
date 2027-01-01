@@ -519,6 +519,8 @@ footer p { margin: 0; }
 /* ===== report page ===== */
 .form { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; display: grid; gap: 18px; }
 .field { display: grid; gap: 6px; }
+/* let long game names shrink to an ellipsis instead of widening the page on phones */
+.form, .form .mode-fields, .form .field { grid-template-columns: minmax(0, 1fr); }
 .field > label, .field > .label { font-weight: 700; }
 .field .hint { color: var(--muted); font-size: .88rem; margin: 0; }
 .req { color: var(--accent2); }
