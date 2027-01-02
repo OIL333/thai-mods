@@ -206,7 +206,6 @@ window.SITE = {
   // status: "planned" = วางแผนไว้, "translating" = กำลังแปล, "testing" = กำลังทดสอบ · progress (ไม่บังคับ): ตัวเลข 0–100 จริง · ไม่ใส่วันเสร็จ
   // store = หน้า Steam (กดที่ชื่อเกมแล้วเปิดแท็บใหม่ · เกม 18+ ในหน้าแรกจะพาไปหน้า 18+ แทน)
   queue: [
-    { name: "A Hat in Time", adult: false, status: "translating", store: "https://store.steampowered.com/app/253230/" },
     { name: "Little Busters! English Edition", adult: false, status: "planned", store: "https://store.steampowered.com/app/635940/" },
   ],
   donate: {
